@@ -298,3 +298,41 @@ static func haystack() -> ArrayMesh:
 	k.cyl("flat", Transform3D(Basis(), Vector3(0, 1.2, 0)), 1.45, 0.12, 2.3, 9, Arch.HAY, 0)
 	k.box("wood", Transform3D(Basis(), Vector3(0, 3.6, 0)), Vector3(0.08, 1.0, 0.08), W, 63, Arch.DARK_WOOD)
 	return k.commit()
+
+
+## A camp's pavilion: a round tent of canvas striped in the commune's colours, a conical roof
+## with a scalloped valance, a pole with a pennant's knob (it stands where nobody is stopped:
+## the camps' tents are not obstacles).
+static var _pavilions := {}
+
+
+static func pavilion(team: int) -> ArrayMesh:
+	if _pavilions.has(team):
+		return _pavilions[team]
+	var k := Arch.Kit.new()
+	var canvas := Color(0.93, 0.89, 0.80)
+	var main: Color = Defs.TEAM_MAIN[team]
+	var second: Color = Defs.TEAM_SECOND[team]
+	var stripe := main.lerp(canvas, 0.25) if team == Defs.MODENA else second.lerp(canvas, 0.1)
+	var n := 12
+	var r := 1.6
+	var wall := 1.4
+	for i in n:
+		var a0 := TAU * i / n
+		var a1 := TAU * (i + 1) / n
+		var c := stripe if i % 2 == 0 else canvas
+		var d0 := Vector3(cos(a0), 0, sin(a0))
+		var d1 := Vector3(cos(a1), 0, sin(a1))
+		var nm := Vector3(cos((a0 + a1) * 0.5), 0, sin((a0 + a1) * 0.5))
+		k.quad("flat", [d0 * r + Vector3(0, -0.3, 0), d1 * r + Vector3(0, -0.3, 0), d1 * r + Vector3(0, wall, 0), d0 * r + Vector3(0, wall, 0)], [Vector2.ZERO, Vector2.ZERO, Vector2.ZERO, Vector2.ZERO], nm, c)
+		# The roof, a little wider than the wall, and its valance.
+		var top := Vector3(0, wall + 1.7, 0)
+		k.tri("flat", d0 * (r + 0.25) + Vector3(0, wall, 0), d1 * (r + 0.25) + Vector3(0, wall, 0), top, Vector2.ZERO, Vector2.ZERO, Vector2.ZERO, (nm * 1.7 + Vector3(0, r, 0)).normalized(), c if i % 2 == 1 else stripe)
+		var mid := (d0 + d1).normalized()
+		k.tri("flat", d0 * (r + 0.25) + Vector3(0, wall, 0), d1 * (r + 0.25) + Vector3(0, wall, 0), mid * (r + 0.27) + Vector3(0, wall - 0.35, 0), Vector2.ZERO, Vector2.ZERO, Vector2.ZERO, nm, main if team == Defs.BOLOGNA else second)
+	# The door flap: a dark opening.
+	k.quad("flat", [Vector3(-0.35, -0.2, r + 0.01), Vector3(0.35, -0.2, r + 0.01), Vector3(0.3, 1.25, r - 0.02), Vector3(-0.3, 1.25, r - 0.02)], [Vector2.ZERO, Vector2.ZERO, Vector2.ZERO, Vector2.ZERO], Vector3.BACK, Arch.DARK)
+	k.box("wood", Transform3D(Basis(), Vector3(0, wall + 2.0, 0)), Vector3(0.07, 0.7, 0.07), Color.WHITE, 63, Arch.DARK_WOOD)
+	k.box("flat", Transform3D(Basis(), Vector3(0, wall + 2.4, 0)), Vector3(0.16, 0.16, 0.16), Color(0.85, 0.68, 0.25), 63)
+	_pavilions[team] = k.commit()
+	return _pavilions[team]

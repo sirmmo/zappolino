@@ -646,7 +646,6 @@ func _walls() -> void:
 
 func _camps() -> void:
 	var tents := []
-	var tent_cols := []
 	for t in 2:
 		var g: Dictionary = world.goals[t]
 		var p: Vector2 = g["pos"]
@@ -683,15 +682,13 @@ func _camps() -> void:
 			var q := camp + Vector2(cos(a), sin(a)) * (13.0 + k % 2 * 3.0)
 			if not world.clear(q, 2.0):
 				continue
-			tents.append(Transform3D(Basis(Vector3.UP, a).scaled(Vector3(3.0, 2.4, 3.6)), Vector3(q.x, h(q.x, q.y) + 1.1, q.y)))
-			tent_cols.append((Defs.TEAM_MAIN[t] if k % 2 == 0 else Defs.TEAM_SECOND[t].lightened(0.25)).darkened(0.1))
-	if not tents.is_empty():
-		var pm := PrismMesh.new()
-		pm.size = Vector3.ONE
-		var mmi := Models.multimesh(pm, tents, tent_cols)
-		mmi.material_override = Models.vmat(0.9)
-		mmi.name = "Tents"
-		root.add_child(mmi)
+			tents.append([t, Transform3D(Basis(Vector3.UP, a) * Basis.from_scale(Vector3.ONE * (0.9 + 0.15 * (k % 3))), Vector3(q.x, h(q.x, q.y) - 0.2, q.y))])
+	for tt in tents:
+		var tn := MeshInstance3D.new()
+		tn.name = "Tents"
+		tn.mesh = Forts.pavilion(tt[0])
+		tn.transform = tt[1]
+		root.add_child(tn)
 	for key in ["pozzo_campo", "pozzo_bologna", "pozzo_san_felice"]:
 		if world.points.has(key):
 			var wp: Vector2 = world.points[key]
