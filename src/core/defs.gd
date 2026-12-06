@@ -45,10 +45,11 @@ const CLASSES := {
 const CLASS_ORDER := ["cavaliere", "balestriere", "pavesaro", "fante", "alfiere"]
 
 ## The modes. "sym": both teams race for one bucket; otherwise Modena attacks Bologna's well.
+## "score": the goals to win, proposed when the mode is chosen (the host may change it).
 const MODES := {
-	"secchia": {"map": "campo", "well": "pozzo_campo", "sym": true, "order": 0},
-	"zappolino": {"map": "campo", "well": "pozzo_bologna", "sym": false, "order": 1},
-	"corsa": {"map": "strada", "well": "pozzo_san_felice", "sym": false, "order": 2},
+	"secchia": {"map": "campo", "well": "pozzo_campo", "sym": true, "order": 0, "score": 3},
+	"zappolino": {"map": "campo", "well": "pozzo_bologna", "sym": false, "order": 1, "score": 1},
+	"corsa": {"map": "strada", "well": "pozzo_san_felice", "sym": false, "order": 2, "score": 1},
 }
 const MODE_ORDER := ["secchia", "zappolino", "corsa"]
 

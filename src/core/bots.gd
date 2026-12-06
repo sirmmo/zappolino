@@ -13,6 +13,8 @@ var sim: Sim
 var level := 1
 var brain := {}
 var rng := RandomNumberGenerator.new()
+var wave_until := 0        # attackers (asymmetric modes): until when the current wave pushes (ms)
+var wave_last := 0
 
 
 func _init(s: Sim, lvl: int = 1, seed_in: int = 7) -> void:
@@ -32,6 +34,7 @@ func _b(f: Fighter) -> Dictionary:
 func think(dt: float) -> void:
 	if sim.phase != "play":
 		return
+	_waves()
 	for id in sim.ids:
 		var f: Fighter = sim.fighters[id]
 		if not f.bot or f.owner != sim.bus.me or f.down:
@@ -45,6 +48,37 @@ func think(dt: float) -> void:
 
 
 # ---- deciding
+
+## Where Modena's attackers gather before a push (asymmetric modes).
+func _staging() -> Vector2:
+	var home: Vector2 = sim.world.spawns[Defs.MODENA][0] if not sim.world.spawns[Defs.MODENA].is_empty() else _goal(Defs.MODENA)
+	return home.lerp(sim.b_well, 0.55)
+
+
+## Attackers go in waves: they gather, then push together for a while.
+func _waves() -> void:
+	if not sim.attackers_only():
+		return
+	var ms := sim.now()
+	if ms < wave_until:
+		return
+	var st := _staging()
+	var alive := 0
+	var ready := 0
+	for id in sim.ids:
+		var g: Fighter = sim.fighters[id]
+		if g.team != Defs.MODENA or g.down:
+			continue
+		alive += 1
+		if g.pos.distance_to(st) < 22.0 or g.pos.distance_to(sim.b_well) < st.distance_to(sim.b_well):
+			ready += 1
+	if alive > 0 and (ready >= maxi(2, int(ceil(alive * 0.65))) or ms - wave_last > 30000):
+		wave_until = ms + 22000
+		wave_last = ms
+
+
+func _pushing() -> bool:
+	return sim.now() < wave_until
 
 func _enemies(f: Fighter) -> Array:
 	var out := []
@@ -87,6 +121,18 @@ func _among_nearest(f: Fighter, p: Vector2, k: int, carry: bool) -> bool:
 	return closer < k
 
 
+## Its place among its team's living fighters, by id (to share out duties steadily).
+func _rank_in_team(f: Fighter) -> int:
+	var k := 0
+	for id in sim.ids:
+		var g: Fighter = sim.fighters[id]
+		if g == f:
+			return k
+		if g.team == f.team and not g.down and not g.mounted():
+			k += 1
+	return k
+
+
 func _goal(team: int) -> Vector2:
 	return sim.world.goals[team]["pos"]
 
@@ -124,20 +170,28 @@ func _decide(f: Fighter, b: Dictionary) -> void:
 	elif sim.bucket_free() or sim.b_state == Sim.B.FLYING:
 		if defending:
 			if sim.b_state == Sim.B.WELL:
-				role = "guard"
-				var ang := float(f.id) * 2.39996
-				var ring := 7.0 + float(f.id % 3) * 5.0
-				if f.mounted():
-					ring = 22.0
-				goal = sim.b_well + Vector2(cos(ang), sin(ang)) * ring
+				# A few guard the well; the rest hold a line out in front of it.
+				var toward: Vector2 = (_staging() - sim.b_well).normalized()
+				if _rank_in_team(f) < 3 and not f.mounted():
+					role = "guard"
+					var ang := float(f.id) * 2.39996
+					goal = sim.b_well + Vector2(cos(ang), sin(ang)) * (5.0 + float(f.id % 3) * 3.0)
+				else:
+					role = "line"
+					var spread := float((f.id * 7) % 5 - 2) * 7.0
+					goal = sim.b_well + toward * (22.0 if not f.mounted() else 36.0) + toward.orthogonal() * spread
 				var intruder := _nearest(sim.b_well, enemies)
-				if intruder != null and intruder.pos.distance_to(sim.b_well) < 30.0 and _among_nearest(f, intruder.pos, 3, false):
+				if intruder != null and intruder.pos.distance_to(sim.b_well) < 16.0 and _among_nearest(f, intruder.pos, 3, false):
 					target = intruder
 					goal = intruder.pos
 					role = "fight"
 			else:
 				role = "save" if _among_nearest(f, bucket, 2, true) and sim.may_carry(f) else "fight"
 				goal = bucket
+		elif sim.attackers_only() and not _pushing() and sim.b_state == Sim.B.WELL:
+			role = "gather"
+			var st := _staging()
+			goal = st + Vector2(cos(f.id * 2.4), sin(f.id * 2.4)) * 6.0
 		elif sim.may_carry(f) and _among_nearest(f, bucket, 3 if level > 0 else 2, true):
 			role = "fetch"
 			goal = bucket
@@ -149,9 +203,11 @@ func _decide(f: Fighter, b: Dictionary) -> void:
 	if role != "carry":
 		var near := _nearest(f.pos, enemies)
 		var engage := 30.0 if f.def()["weapon"] == "bolt" else (14.0 if f.mounted() else 9.0)
+		if role == "gather":
+			engage *= 0.6
 		if target == null and near != null and near.pos.distance_to(f.pos) < engage:
 			target = near
-			if role in ["support", "guard", "fight"]:
+			if role in ["support", "guard", "fight", "line", "gather"]:
 				goal = near.pos
 	if f.cls == "alfiere" and role in ["support", "fight", "guard"]:
 		var allies := _allies(f)
@@ -212,6 +268,7 @@ func _steer(f: Fighter, b: Dictionary, dt: float) -> void:
 				var yb := target.y + 1.0
 				if not sim.rules["bolts_terrain"] or sim.world.line_of_sight(f.pos, ya, target.pos, yb):
 					f.in_aim_id = target.id if rng.randf() < [0.55, 0.8, 0.95][level] else 0
+					f.in_aim_err = rng.randfn(0.0, [0.09, 0.05, 0.025][level])
 					f.in_attack = true
 				else:
 					want = to.normalized().orthogonal() * float(b["side"])
@@ -231,14 +288,24 @@ func _steer(f: Fighter, b: Dictionary, dt: float) -> void:
 					want = to.normalized().orthogonal() * float(b["side"]) * 0.3
 				if dist < reach and absf(angle_difference(f.h, to.angle())) < 0.6:
 					f.in_attack = rng.randf() < [0.35, 0.6, 0.85][level]
-			if f.cls == "pavesaro" and sim.rules["pavese_block"]:
-				f.in_block = target.def()["weapon"] == "bolt" and dist > 6.0 and dist < 35.0
-				if f.in_block:
-					want = want * 0.3
 	else:
 		if dist_goal > 1.2:
 			want = _route(f, b, goal)
 			f.in_sprint = role in ["fetch", "hunt", "save", "cutoff"] and dist_goal > 5.0
+	if f.cls == "pavesaro" and sim.rules["pavese_block"] and role != "carry":
+		# Face the nearest crossbowman with the pavese planted, unless someone is at hand.
+		var xb: Fighter = null
+		var xd := 36.0
+		for g in _enemies(f):
+			if g.cls == "balestriere" and g.pos.distance_to(f.pos) < xd:
+				xd = g.pos.distance_to(f.pos)
+				xb = g
+		var close := target != null and target.pos.distance_to(f.pos) < 5.0
+		if xb != null and xd > 6.0 and not close:
+			f.in_block = true
+			f.in_face_set = true
+			f.in_face = (xb.pos - f.pos).angle()
+			want = want * 0.4
 	if f.cls == "alfiere" and sim.rules["banner_rally"]:
 		var hurt := 0
 		for g in _allies(f):

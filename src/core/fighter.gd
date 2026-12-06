@@ -47,6 +47,7 @@ var in_drop := false
 var in_rally := false
 var in_aim_id := 0
 var in_aim_pitch := 0.0
+var in_aim_err := 0.0
 
 var asked_n := -1       # the bucket generation this fighter already claimed
 var pick_block := 0     # server ms before which it may not pick the bucket up again (it just let go)

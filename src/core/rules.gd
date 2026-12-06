@@ -10,6 +10,7 @@ const DEFS := [
 	{"id": "time_limit", "kind": "int", "def": 8, "min": 0, "max": 20, "step": 1, "group": "match"},
 	{"id": "score_limit", "kind": "int", "def": 3, "min": 1, "max": 9, "step": 1, "group": "match"},
 	{"id": "historic_numbers", "kind": "bool", "def": true, "group": "match"},
+	{"id": "attacker_waves", "kind": "bool", "def": true, "group": "match"},
 
 	{"id": "carry_slow", "kind": "bool", "def": true, "group": "bucket"},
 	{"id": "carrier_unarmed", "kind": "bool", "def": true, "group": "bucket"},
@@ -85,11 +86,28 @@ static func preset(name: String) -> Dictionary:
 	return r
 
 
+## A preset's rules for a mode: the mode's own goal count unless the preset sets one.
+static func for_mode(name: String, mode: String) -> Dictionary:
+	var r := preset(name)
+	if not PRESETS.get(name, {}).has("score_limit"):
+		r["score_limit"] = Defs.MODES.get(mode, Defs.MODES["secchia"])["score"]
+	return r
+
+
 ## Which preset these rules are, or "" when they are the host's own mix.
 static func preset_of(r: Dictionary) -> String:
 	var s := sanitize(r)
 	for name in PRESET_ORDER:
 		if preset(name) == s:
+			return name
+	return ""
+
+
+## The preset these rules are for a mode (its own goal count allowed), or "".
+static func preset_of_mode(r: Dictionary, mode: String) -> String:
+	var s := sanitize(r)
+	for name in PRESET_ORDER:
+		if for_mode(name, mode) == s or preset(name) == s:
 			return name
 	return ""
 
@@ -154,4 +172,6 @@ static func team_sizes(r: Dictionary, mode: String) -> Array:
 	var sym: bool = Defs.MODES.get(mode, Defs.MODES["secchia"])["sym"]
 	if sym or not r.get("historic_numbers", true) or n < 2:
 		return [n, n]
-	return [n + int(ceil(n / 4.0)), n]
+	# One more for Bologna: a token of its larger army (the real odds, several to one, would not
+	# make a game; the bot simulation in tests/sim_bots.gd keeps the scenarios winnable).
+	return [n + 1, n]

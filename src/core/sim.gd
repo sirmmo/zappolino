@@ -14,6 +14,9 @@ extends RefCounted
 
 signal fx(kind: String, data: Dictionary)
 
+## True while catching up on old events (a late joiner): the state changes, the show does not.
+var quiet := false
+
 enum B { WELL, CARRIED, DROPPED, FLYING }
 
 var world: World
@@ -49,6 +52,7 @@ var _goal_sent := -1
 var _ret_sent := -1
 var _end_sent := false
 var _rally_local := {}
+var _turn := 0
 
 
 func setup(w: World, r: Dictionary, m: String, specs: Array, start_ms: int, seed_in: int = 1) -> void:
@@ -98,6 +102,11 @@ func add_fighter(s: Dictionary, spawn_i: int = -1) -> Fighter:
 		f.hp = f.max_hp()
 		_place_at_spawn(f)
 	return f
+
+
+func _fx(kind: String, d: Dictionary) -> void:
+	if not quiet:
+		fx.emit(kind, d)
 
 
 func is_host() -> bool:
@@ -159,7 +168,7 @@ func step(dt: float) -> void:
 	var ms := now()
 	if phase == "wait" and ms >= t0:
 		phase = "play"
-		fx.emit("go", {})
+		_fx("go", {})
 	for id in ids:
 		var f: Fighter = fighters[id]
 		if f.down and phase != "end" and ms >= f.back_at:
@@ -170,9 +179,12 @@ func step(dt: float) -> void:
 		b_state = B.DROPPED
 		b_dropped = b_land
 		b_since = b_land
-		fx.emit("land", {"x": b_pos.x, "z": b_pos.y})
-	for id in ids:
-		var f: Fighter = fighters[id]
+		_fx("land", {"x": b_pos.x, "z": b_pos.y})
+	# A different fighter goes first each frame: nobody wins ties (a claim, a blow) by their id.
+	_turn += 1
+	var n := ids.size()
+	for k in n:
+		var f: Fighter = fighters[ids[(k + _turn) % n]]
 		if f.owner != bus.me:
 			continue
 		if phase == "play":
@@ -205,7 +217,7 @@ func _revive(f: Fighter) -> void:
 	f.spawn_i += 1
 	if f.owner == bus.me:
 		_place_at_spawn(f)
-	fx.emit("back", {"f": f.id})
+	_fx("back", {"f": f.id})
 
 
 func _near_banner(f: Fighter) -> bool:
@@ -350,6 +362,8 @@ func _shoot(f: Fighter) -> void:
 		var aim := Vector3(t.pos.x + lead.x, t.y + (1.5 if t.mounted() else 1.0), t.pos.y + lead.y)
 		dir = (aim - origin).normalized()
 		f.h = atan2(dir.z, dir.x)
+	if f.in_aim_err != 0.0:
+		dir = dir.rotated(Vector3.UP, f.in_aim_err)
 	f.bolt_n += 1
 	f.shot = 0.4
 	bus.send("atk", {"f": f.id, "k": "b", "id": f.id * 1000 + f.bolt_n % 1000,
@@ -413,7 +427,7 @@ func _step_bolts(dt: float) -> void:
 				b["stuck"] = true
 				b["live"] = false
 				b["life"] = 3.0
-				fx.emit("thud", {"x": p1.x, "y": p1.y, "z": p1.z})
+				_fx("thud", {"x": p1.x, "y": p1.y, "z": p1.z})
 			else:
 				p1.y = ground + 0.6
 		if b["dist"] > b["range"]:
@@ -570,7 +584,7 @@ func apply(ev: Dictionary) -> void:
 					var f: Fighter = fighters.get(int(id))
 					if f != null and not f.down:
 						f.hp = mini(f.max_hp(), f.hp + int(d.get("hp", 0)))
-				fx.emit("heal", d)
+				_fx("heal", d)
 		"rally": _apply_rally(from, d, ts)
 		"pass": _apply_pass(from, d, ts)
 		"drop": _apply_drop(from, d, ts)
@@ -578,7 +592,7 @@ func apply(ev: Dictionary) -> void:
 			if by_host and int(d.get("n", -1)) == b_n and b_state == B.DROPPED:
 				_to_well()
 				tally["returns"] += 1
-				fx.emit("return", {})
+				_fx("return", {})
 		"goal":
 			if by_host:
 				_apply_goal(d, ts)
@@ -597,7 +611,7 @@ func apply(ev: Dictionary) -> void:
 				var f := add_fighter(d)
 				if f.owner == bus.me:
 					_place_at_spawn(f)
-				fx.emit("enlist", {"f": f.id})
+				_fx("enlist", {"f": f.id})
 		"bot":
 			if by_host:
 				var f: Fighter = fighters.get(int(d.get("f", 0)))
@@ -605,7 +619,20 @@ func apply(ev: Dictionary) -> void:
 					f.owner = int(d.get("owner", host))
 					f.bot = true
 		"host":
+			# A new referee: it also moves the computer's fighters from now on.
 			host = int(d.get("id", host))
+			for id in ids:
+				var f: Fighter = fighters[id]
+				if f.bot:
+					f.owner = host
+		"leave":
+			# Someone left for good: their fighter goes on as a computer fighter, the host's.
+			for id in ids:
+				var f: Fighter = fighters[id]
+				if f.owner == from and not f.bot:
+					f.bot = true
+					f.owner = host
+					_fx("enlist", {"f": f.id})
 
 
 func _apply_claim(from: int, d: Dictionary, ts: int) -> void:
@@ -629,7 +656,7 @@ func _apply_claim(from: int, d: Dictionary, ts: int) -> void:
 		_to_well()
 		tally["saves"] += 1
 		f.st["pickups"] += 1
-		fx.emit("saved", {"f": f.id})
+		_fx("saved", {"f": f.id})
 		return
 	b_state = B.CARRIED
 	b_carrier = f.id
@@ -637,7 +664,7 @@ func _apply_claim(from: int, d: Dictionary, ts: int) -> void:
 	b_since = ts
 	f.st["pickups"] += 1
 	tally["pickups"][f.team] += 1
-	fx.emit("pickup", {"f": f.id, "team": f.team})
+	_fx("pickup", {"f": f.id, "team": f.team})
 
 
 func _apply_atk(from: int, d: Dictionary, ts: int) -> void:
@@ -657,7 +684,7 @@ func _apply_atk(from: int, d: Dictionary, ts: int) -> void:
 	if k == "m":
 		if f.owner != bus.me:
 			f.swing = 0.45
-		fx.emit("swing", {"f": f.id})
+		_fx("swing", {"f": f.id})
 		if is_host():
 			_judge_melee(f, d, rewind, ts)
 	else:
@@ -671,7 +698,7 @@ func _apply_atk(from: int, d: Dictionary, ts: int) -> void:
 			"p": Vector3(float(d["x"]), float(d["y"]), float(d["z"])), "d": dir.normalized(),
 			"speed": float(fd["bolt_speed"]), "range": float(fd["range"]), "dist": 0.0,
 			"live": true, "stuck": false, "life": 0.0, "rewind": rewind})
-		fx.emit("shoot", {"f": f.id})
+		_fx("shoot", {"f": f.id})
 
 
 func _apply_hit(d: Dictionary, ts: int) -> void:
@@ -687,7 +714,7 @@ func _apply_hit(d: Dictionary, ts: int) -> void:
 	var a: Fighter = fighters.get(int(d.get("a", 0)))
 	if int(d.get("blk", 0)) == 1 and int(d.get("d", 0)) == 0:
 		tally["blocks"] += 1
-		fx.emit("block", {"v": v.id, "a": d.get("a", 0)})
+		_fx("block", {"v": v.id, "a": d.get("a", 0)})
 		return
 	var dmg := maxi(0, int(d.get("d", 0)))
 	v.hp -= dmg
@@ -698,7 +725,7 @@ func _apply_hit(d: Dictionary, ts: int) -> void:
 	if v.owner == bus.me:
 		v.kb = Vector2(float(d.get("kx", 0)), float(d.get("kz", 0)))
 		v.stagger = 0.3 if dmg > 0 else 0.1
-	fx.emit("hit", {"v": v.id, "a": d.get("a", 0), "d": dmg, "blk": d.get("blk", 0)})
+	_fx("hit", {"v": v.id, "a": d.get("a", 0), "d": dmg, "blk": d.get("blk", 0)})
 	if v.hp <= 0:
 		_fall(v, a, d, ts)
 
@@ -711,7 +738,11 @@ func _fall(v: Fighter, a: Fighter, d: Dictionary, ts: int) -> void:
 	v.speed = 0.0
 	v.block = false
 	if rules["respawn"]:
-		v.back_at = ts + int(rules["respawn_time"]) * 1000
+		var wait := int(rules["respawn_time"]) * 1000
+		# Attacker waves: in the asymmetric modes the attackers (Modena) come back twice as fast.
+		if rules["attacker_waves"] and attackers_only() and v.team == Defs.MODENA:
+			wait /= 2
+		v.back_at = ts + wait
 	else:
 		v.back_at = ts + 30000
 	v.st["falls"] += 1
@@ -719,12 +750,12 @@ func _fall(v: Fighter, a: Fighter, d: Dictionary, ts: int) -> void:
 	if a != null:
 		a.st["ko"] += 1
 	var was_carrier := b_state == B.CARRIED and b_carrier == v.id
-	fx.emit("fall", {"v": v.id, "a": a.id if a != null else 0, "carrier": was_carrier})
+	_fx("fall", {"v": v.id, "a": a.id if a != null else 0, "carrier": was_carrier})
 	if was_carrier:
 		var p := Vector2(float(d.get("x", v.pos.x)), float(d.get("z", v.pos.y)))
 		_drop_at(p, ts)
 		tally["drops"][v.team] += 1
-		fx.emit("drop", {"f": v.id, "fell": true})
+		_fx("drop", {"f": v.id, "fell": true})
 
 
 func _drop_at(p: Vector2, ts: int) -> void:
@@ -751,7 +782,7 @@ func _apply_rally(from: int, d: Dictionary, ts: int) -> void:
 	if ts - f.rally_ts < int(float(f.def()["rally_cd"]) * 800.0):
 		return
 	f.rally_ts = ts
-	fx.emit("rally", {"f": f.id})
+	_fx("rally", {"f": f.id})
 	if is_host():
 		var heal := []
 		for id in ids:
@@ -774,6 +805,7 @@ func _apply_pass(from: int, d: Dictionary, ts: int) -> void:
 		t = a + (t - a).normalized() * Defs.PASS_RANGE
 	t = world.resolve(t, 0.3)
 	b_state = B.FLYING
+	b_since = ts
 	b_from = a
 	b_pos = t
 	b_land = ts + int(a.distance_to(t) / Defs.PASS_SPEED * 1000.0) + 150
@@ -782,7 +814,7 @@ func _apply_pass(from: int, d: Dictionary, ts: int) -> void:
 	f.pick_block = ts + 1200
 	f.st["passes"] += 1
 	tally["passes"][f.team] += 1
-	fx.emit("pass", {"f": f.id, "x": t.x, "z": t.y})
+	_fx("pass", {"f": f.id, "x": t.x, "z": t.y})
 
 
 func _apply_drop(from: int, d: Dictionary, ts: int) -> void:
@@ -794,7 +826,7 @@ func _apply_drop(from: int, d: Dictionary, ts: int) -> void:
 	_drop_at(Vector2(float(d.get("x", f.pos.x)), float(d.get("z", f.pos.y))), ts)
 	f.pick_block = ts + 1500
 	tally["drops"][f.team] += 1
-	fx.emit("drop", {"f": f.id, "fell": false})
+	_fx("drop", {"f": f.id, "fell": false})
 
 
 func _apply_goal(d: Dictionary, ts: int) -> void:
@@ -807,7 +839,7 @@ func _apply_goal(d: Dictionary, ts: int) -> void:
 	f.st["goals"] += 1
 	tally["goals"][f.team] += 1
 	_to_well()
-	fx.emit("goal", {"team": f.team, "f": f.id})
+	_fx("goal", {"team": f.team, "f": f.id})
 	if not rules["respawn"]:
 		for id in ids:
 			var g: Fighter = fighters[id]
@@ -828,7 +860,7 @@ func _apply_cls(from: int, d: Dictionary) -> void:
 		f.next_cls = ""
 	else:
 		f.next_cls = c
-	fx.emit("cls", {"f": f.id, "c": c})
+	_fx("cls", {"f": f.id, "c": c})
 
 
 func _finish(w: int, why: String, ts: int) -> void:
@@ -836,7 +868,7 @@ func _finish(w: int, why: String, ts: int) -> void:
 	winner = w
 	end_reason = why
 	end_ts = ts
-	fx.emit("end", {"winner": w, "why": why})
+	_fx("end", {"winner": w, "why": why})
 
 
 ## Seconds left in the match (or -1 with no time limit).

@@ -139,6 +139,8 @@ func test_hills_stop_bolts() -> void:
 	w.nx = 3
 	w.nz = 2
 	w.cell = w.w / 2.0
+	w.x0 = -w.w * 0.5
+	w.z0 = -w.h * 0.5
 	w.heights = PackedFloat32Array([0, 30, 0, 0, 30, 0])
 	w.water = PackedByteArray([0, 0, 0, 0, 0, 0])
 	var specs := [{"id": 1, "team": 0, "cls": "balestriere", "owner": 1}, {"id": 2, "team": 1, "cls": "fante", "owner": 1}]

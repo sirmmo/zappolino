@@ -36,7 +36,7 @@ func test_diff_roundtrip() -> void:
 func test_team_sizes() -> void:
 	var r := Rules.defaults()
 	T.eq(Rules.team_sizes(r, "secchia"), [6, 6], "symmetric")
-	T.eq(Rules.team_sizes(r, "zappolino"), [8, 6], "Modena outnumbered")
+	T.eq(Rules.team_sizes(r, "zappolino"), [7, 6], "Modena outnumbered")
 	r["historic_numbers"] = false
 	T.eq(Rules.team_sizes(r, "corsa"), [6, 6], "even when turned off")
 
