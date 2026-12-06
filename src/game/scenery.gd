@@ -6,7 +6,7 @@ class_name Scenery
 
 const TREE_FILES := {
 	"oak": ["res://assets/models/nature/tree_oak_fall.glb", "res://assets/models/nature/tree_default_fall.glb", "res://assets/models/nature/tree_fat_fall.glb", "res://assets/models/nature/tree_oak_fall.glb"],
-	"cypress": ["res://assets/models/nature/tree_cone_dark.glb"],
+	"cypress": ["cypress"],
 	"poplar": ["res://assets/models/nature/tree_tall_fall.glb"],
 	"fruit": ["res://assets/models/nature/tree_default_fall.glb"],
 }

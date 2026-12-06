@@ -104,6 +104,7 @@ func _connect(code: String) -> void:
 	rt.failed.connect(_on_failed)
 	rt.lost.connect(func(): status = I18n.t("on_lost"))
 	rt.back.connect(func(): status = "")
+	rt.welcome.connect(func(_w): status = "")
 	bus = NetBus.new(rt)
 	bus.online = self
 	picks = {}

@@ -49,6 +49,10 @@ func _ready() -> void:
 		rules = Rules.sanitize(saved_rules)
 		preset = settings.get("preset", "")
 	solo.merge(settings.get("solo", {}), true)
+	if params.has("team"):
+		solo["team"] = Defs.BOLOGNA if params["team"] == "bologna" else Defs.MODENA
+	if params.has("cls") and Defs.CLASSES.has(params["cls"]):
+		solo["cls"] = params["cls"]
 	_js("window.WavedashHook && window.WavedashHook.ready()")
 	if params.has("showcase"):
 		game = Game.new()

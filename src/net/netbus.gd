@@ -139,5 +139,14 @@ func publish_states(s, my_id: int) -> void:
 				int(round(g.speed * 10)), (1 if g.block else 0) | (2 if g.sprint else 0)])
 	if not bots.is_empty():
 		st["b"] = bots
+		# A state may be at most 512 bytes: with many computer fighters, send half of them in
+		# turn (each is then updated five times a second instead of ten).
+		if JSON.stringify(st).length() > 500:
+			var half := int(rt.now() / 100) % 2
+			var part := []
+			for i in bots.size():
+				if i % 2 == half:
+					part.append(bots[i])
+			st["b"] = part
 	if not st.is_empty():
 		rt.publish(st)

@@ -1,0 +1,53 @@
+# Uploads Zappolino 1325 to itch.io as a new HTML5 build, by hand only (Actions > Itch > Run
+# workflow), with butler: the same files Wavedash gets (tools/itch.sh). The itch.io page must
+# exist first (itch.io Dashboard > Create new project, kind HTML, named as in tools/itch.sh).
+# Needs the repository secret BUTLER_API_KEY (https://itch.io/user/settings/api-keys).
+name: Itch
+
+on:
+  workflow_dispatch:
+    inputs:
+      game:
+        description: Game to upload
+        type: choice
+        options: [all, zappolino]
+        default: all
+
+permissions:
+  contents: read
+
+concurrency:
+  group: itch
+  cancel-in-progress: false
+
+env:
+  GODOT_VERSION: 4.4.1
+
+jobs:
+  push:
+    runs-on: ubuntu-latest
+    container:
+      image: barichello/godot-ci:4.4.1
+    steps:
+      - uses: actions/checkout@v4
+      - name: Export templates where Godot looks for them
+        run: |
+          mkdir -p ~/.local/share/godot/export_templates
+          [ -d ~/.local/share/godot/export_templates/${GODOT_VERSION}.stable ] || mv /root/.local/share/godot/export_templates/${GODOT_VERSION}.stable ~/.local/share/godot/export_templates/${GODOT_VERSION}.stable
+      - run: godot --headless --import || true
+      - run: godot --headless -s tests/run_tests.gd
+      - name: Install butler
+        run: |
+          curl -fsSL -o butler.zip https://broth.itch.zone/butler/linux-amd64/LATEST/archive/default
+          unzip -q butler.zip -d "$HOME/butler"
+          chmod +x "$HOME/butler/butler"
+          echo "$HOME/butler" >> "$GITHUB_PATH"
+      - name: Build and upload
+        run: |
+          butler -V
+          sh tools/itch.sh "$GAME"
+        env:
+          GODOT: godot
+          GAME: ${{ inputs.game }}
+          BUTLER_API_KEY: ${{ secrets.BUTLER_API_KEY }}
+          ITCH_VERSION: ${{ github.sha }}

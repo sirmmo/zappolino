@@ -1,0 +1,74 @@
+# Tests Zappolino 1325 (the rules, the bot-against-bot matches), exports it for the web with
+# Godot 4.4.1 (single-threaded: no cross-origin isolation headers needed, so GitHub Pages can
+# serve it) and deploys the site (https://ingmmo.com/zappolino/), stamping sw.js with the commit
+# so that a deploy replaces the offline copy.
+name: Test and deploy
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  GODOT_VERSION: 4.4.1
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    container:
+      image: barichello/godot-ci:4.4.1
+    steps:
+      - uses: actions/checkout@v4
+      - name: Import
+        run: godot --headless --import || true
+      # The rules of the bucket, the classes, every toggle, the modes on their maps.
+      - name: Tests
+        run: godot --headless -s tests/run_tests.gd
+      # Bot against bot: every mode's matches must end, someone must score, nobody always win.
+      - name: Bot simulation
+        run: godot --headless -s tests/sim_bots.gd -- 3
+
+  # Built and deployed in two jobs, so the deploy always finds the uploaded site.
+  build:
+    needs: test
+    if: github.event_name != 'pull_request'
+    runs-on: ubuntu-latest
+    container:
+      image: barichello/godot-ci:4.4.1
+    steps:
+      - uses: actions/checkout@v4
+      - name: Export templates where Godot looks for them
+        run: |
+          mkdir -p ~/.local/share/godot/export_templates
+          [ -d ~/.local/share/godot/export_templates/${GODOT_VERSION}.stable ] || mv /root/.local/share/godot/export_templates/${GODOT_VERSION}.stable ~/.local/share/godot/export_templates/${GODOT_VERSION}.stable
+      # The same files as Wavedash and itch.io (tools/export.sh), plus the service worker.
+      - name: Export and assemble the site
+        run: |
+          GODOT=godot sh tools/export.sh _site
+          cp web/sw.js _site/
+          sed -i "s/__BUILD__/$(echo "$GITHUB_SHA" | cut -c1-12)/" _site/sw.js
+          touch _site/.nojekyll
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4

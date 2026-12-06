@@ -502,8 +502,8 @@ def build_campo(dem, lines, places):
     pozzo_bologna = (bologna[0] + (modena[0] - bologna[0]) * 0.3, bologna[1] + (modena[1] - bologna[1]) * 0.3 - 6)
     m.points.update({"campo_modena": modena, "campo_bologna": bologna, "pozzo_campo": pozzo_campo,
                      "pozzo_bologna": pozzo_bologna, "castello": castello, "centro": mid})
-    for (x, z, r) in [(modena[0], modena[1], 16), (bologna[0], bologna[1], 16), (pozzo_campo[0], pozzo_campo[1], 7),
-                      (pozzo_bologna[0], pozzo_bologna[1], 7), (castello[0], castello[1], 12)]:
+    for (x, z, r) in [(modena[0], modena[1], 16), (bologna[0], bologna[1], 16), (pozzo_campo[0], pozzo_campo[1], 14),
+                      (pozzo_bologna[0], pozzo_bologna[1], 13), (castello[0], castello[1], 12)]:
         m.keep_clear.append((x, z, r))
     m.add_lines(lines, ("primary", "secondary", "tertiary", "unclassified"))
     m.add_places(places, ("village", "hamlet", "town", "isolated_dwelling", "farm"),
@@ -636,7 +636,7 @@ def build_strada(dem, lines, places):
     pozzo = (sf["x"] - 9.0, sf["z"] + 3.0)
     m.points.update({"porta_san_felice": (sf["x"], sf["z"]), "pozzo_san_felice": pozzo,
                      "campo_modena": (-128, 0), "citta": (sf["x"] + 14, sf["z"])})
-    for (x, z, r) in [(pozzo[0], pozzo[1], 7), (-128, 0, 14), (sf["x"] + 14, sf["z"], 10)]:
+    for (x, z, r) in [(pozzo[0], pozzo[1], 10), (-128, 0, 14), (sf["x"] + 14, sf["z"], 10)]:
         m.keep_clear.append((x, z, r))
     m.add_places(places, ("village", "town", "hamlet", "suburb"), {"town": 7, "village": 5, "hamlet": 2, "suburb": 4})
     # Inside the walls: the city, close-packed, and its towers (the Asinelli and the Garisenda
