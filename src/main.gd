@@ -500,7 +500,9 @@ func _attract_start() -> void:
 	attract.app = self
 	attract.audio = null
 	add_child(attract)
-	attract.start_offline("secchia", Rules.defaults(), 0, "fante", "", true)
+	# ?attract=<mode> sets the title's match (for screenshots, with ?look=...).
+	var m: String = params.get("attract", "secchia")
+	attract.start_offline(m if Defs.MODES.has(m) else "secchia", Rules.defaults(), 0, "fante", "", true)
 
 
 func _attract_stop() -> void:

@@ -570,6 +570,19 @@ func _update_camera(dt: float) -> void:
 		cam_yaw += dt * 0.05
 		cam_pitch = 0.36
 		cam_dist = float(app.params.get("spectate", "14"))
+	elif attract and app != null and app.params.has("look"):
+		# A fixed view for screenshots: ?look=x,z,yaw,pitch,dist[,up] (degrees, metres).
+		var lk: PackedFloat64Array = str(app.params["look"]).split_floats(",")
+		if lk.size() >= 5:
+			var lp := Vector2(lk[0], lk[1])
+			target = Vector3(lp.x, world.height_v(lp) + (lk[5] if lk.size() > 5 else 1.5), lp.y)
+			cam_yaw = deg_to_rad(lk[2])
+			cam_pitch = deg_to_rad(lk[3])
+			cam_dist = lk[4]
+		var back0 := Vector3(cos(cam_yaw), 0, sin(cam_yaw))
+		cam.position = target - back0 * cam_dist * cos(cam_pitch) + Vector3.UP * cam_dist * sin(cam_pitch)
+		cam.look_at(target, Vector3.UP)
+		return
 	elif attract or f == null:
 		# The title's camera: slowly round the bucket's well, or after the carrier.
 		var c := sim.carrier()
