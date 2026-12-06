@@ -48,7 +48,7 @@ Short source keys used below:
 | IT-ZAPP | https://it.wikipedia.org/wiki/Zappolino |
 | IT-MALA | https://it.wikipedia.org/wiki/Malatestino_Novello_Malatesta |
 | IT-BOSCH | https://it.wikipedia.org/wiki/Albertino_Boschetti |
-| DBI-BONACOLSI | https://www.treccani.it/enciclopedia/bonacolsi-rainaldo-detto-passerino_(Dizionario-Biografico)/ (G. Coniglio, DBI vol. 11, 1969) |
+| DBI-BONACOLSI | https://www.treccani.it/enciclopedia/bonacolsi-rainaldo-detto-passerino_(Dizionario-Biografico)/ (I. Walter, DBI vol. 11, 1969) |
 | DBI-ESTE | https://www.treccani.it/enciclopedia/rinaldo-d-este_(Dizionario-Biografico)/ |
 | DBI-AZZONE | https://www.treccani.it/enciclopedia/azzone-visconti_(Dizionario-Biografico)/ |
 | DBI-FORMAGLINI | https://www.treccani.it/enciclopedia/tommaso-formaglini_(Dizionario-Biografico)/ |
@@ -336,7 +336,7 @@ IT-WAR cites CARLINO-BO for 30,000/2,500, but CARLINO-BO, as fetched, says 20,00
   - Tassoni's own preface ("A chi legge", December 1618) calls it a new form "mista d'eroico e comico, di faceto e di grave" (mixed of heroic and comic, of jest and gravity). Source: DBI-TASSONI.
   - Who invented the genre was disputed with Francesco Bracciolini's *Scherno degli dèi* (printed 1618 per DBI-TASSONI). Sources: DBI-TASSONI, EN-POEM.
 - **Composition:**
-  - Begun towards the end of 1614. Five cantos were done by February 1615 and ten by December 1615. The first surviving autograph (May 1616) has ten cantos; the last two cantos were being written in late 1617 and early 1618. Source: DBI-TASSONI.
+  - Begun towards the end of 1614. Five cantos were done by February 1615 and ten by December 1615. The first surviving autograph (May 1616) has ten cantos; the two further cantos were being written in late 1617 and early 1618. Source: DBI-TASSONI. (They were not added at the end: the *Enciclopedia Italiana* entry (1937) says they were inserted between the ninth and the tenth.)
   - "Una prima stesura è del 1614" (a first draft dates from 1614). Source: IT-POEM.
   - "written 1614–1617". Source: EN-POEM infobox. EN-BATTLE says "1614–15".
   - The poem circulated in manuscript from 1616. Source: IT-POEM.

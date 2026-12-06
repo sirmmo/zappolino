@@ -4,9 +4,22 @@ extends SceneTree
 
 var failures := 0
 var passed := 0
+var _ran := false
 
 
-func _init() -> void:
+func _initialize() -> void:
+	T.tree = self
+
+
+# On the first frame, so that tests may put nodes in the tree (their _ready runs at once).
+func _process(_dt: float) -> bool:
+	if not _ran:
+		_ran = true
+		_run()
+	return false
+
+
+func _run() -> void:
 	var filter := ""
 	var args := OS.get_cmdline_user_args()
 	if args.size() > 0:

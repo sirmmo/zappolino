@@ -75,7 +75,9 @@ func _ready() -> void:
 		online.open(params.get("room", ""))
 	else:
 		_attract_start()
-		if not params.has("noui"):
+		if params.has("reference"):
+			show_reference(int(params["reference"]))
+		elif not params.has("noui"):
 			show_title()
 
 
@@ -227,7 +229,7 @@ func show_title() -> void:
 	grid.columns = 2
 	grid.add_theme_constant_override("h_separation", 8)
 	grid.add_theme_constant_override("v_separation", 8)
-	for pair in [["history", show_history], ["achievements", show_achievements], ["options", show_options], ["credits", show_credits]]:
+	for pair in [["history", show_history], ["reference", func(): show_reference()], ["achievements", show_achievements], ["options", show_options], ["credits", show_credits]]:
 		var b := UI.button(I18n.t(pair[0]), pair[1], 17)
 		b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		grid.add_child(b)
@@ -418,6 +420,62 @@ func show_history() -> void:
 	v.add_child(UI.button(I18n.t("back"), show_title))
 
 
+## The historical note (src/game/reference.gd): a page per section, the map with the old
+## frontier, the sources; from the title or the pause menu (back: where "back" goes).
+func show_reference(page: int = 0, back: Callable = show_title) -> void:
+	var pages := Reference.pages()
+	page = clampi(page, 0, pages.size() - 1)
+	var v := _screen(720)
+	v.add_child(UI.title(I18n.t("reference"), 30))
+	var sub := UI.label(Reference.title(), 17, UI.RED, UI.quote_font)
+	sub.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	sub.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	v.add_child(sub)
+	# The sections, as tabs that wrap on a phone.
+	var tabs := HFlowContainer.new()
+	tabs.add_theme_constant_override("h_separation", 6)
+	tabs.add_theme_constant_override("v_separation", 6)
+	for i in pages.size():
+		var b := UI.button(pages[i][0], show_reference.bind(i, back), 14)
+		b.disabled = i == page
+		tabs.add_child(b)
+	v.add_child(tabs)
+	v.add_child(HSeparator.new())
+	v.add_child(UI.title(pages[page][0], 24))
+	if page == Reference.MAP_PAGE:
+		v.add_child(Reference.MapView.new())
+	var rt := RichTextLabel.new()
+	rt.name = "ReferenceText"
+	rt.bbcode_enabled = true
+	rt.fit_content = true
+	rt.scroll_active = false
+	rt.add_theme_font_size_override("normal_font_size", 16)
+	rt.add_theme_font_size_override("italics_font_size", 17)
+	rt.add_theme_font_size_override("bold_font_size", 16)
+	rt.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	rt.text = pages[page][1]
+	var last := pages.size() - 1
+	rt.meta_clicked.connect(func(meta: Variant):
+		var m := str(meta)
+		if m == "src":
+			show_reference(last, back)
+		elif m.begins_with("http"):
+			OS.shell_open(m))
+	v.add_child(rt)
+	var nav := HBoxContainer.new()
+	nav.add_theme_constant_override("separation", 8)
+	var pb := UI.button(I18n.t("prev"), show_reference.bind(page - 1, back), 16)
+	pb.disabled = page == 0
+	pb.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	nav.add_child(pb)
+	var nb := UI.button(I18n.t("next"), show_reference.bind(page + 1, back), 16)
+	nb.disabled = page == last
+	nb.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	nav.add_child(nb)
+	v.add_child(nav)
+	v.add_child(UI.button(I18n.t("back"), back))
+
+
 func show_credits() -> void:
 	var v := _screen(640)
 	v.add_child(UI.title(I18n.t("credits"), 30))
@@ -588,6 +646,11 @@ func toggle_pause() -> void:
 	v.add_child(UI.button(I18n.t("options"), func():
 		pause_box.visible = false
 		show_options(func():
+			_clear_screen()
+			pause_box.visible = true), 17))
+	v.add_child(UI.button(I18n.t("reference"), func():
+		pause_box.visible = false
+		show_reference(0, func():
 			_clear_screen()
 			pause_box.visible = true), 17))
 	v.add_child(UI.button(I18n.t("quit_match"), func():

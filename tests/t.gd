@@ -2,6 +2,8 @@ class_name T
 ## A tiny assertion helper for tests/run_tests.gd.
 
 static var fails := []
+## The running tree (tests/run_tests.gd sets it), for tests that need nodes in a scene.
+static var tree: SceneTree
 
 
 static func reset() -> void:
