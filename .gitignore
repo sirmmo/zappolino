@@ -1,0 +1,7 @@
+.godot/
+build/
+data/raw/
+_site/
+_wavedash/
+_itch/
+*.tmp
