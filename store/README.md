@@ -17,6 +17,7 @@ frames with the game's own fonts, IM Fell English and Alegreya).
 | `screenshot-4-corsa.png` | 1920 × 1080 | La corsa alla secchia: the fight at the well before Porta San Felice. |
 | `screenshot-5-fighters.png` | 1920 × 1080 | The five fighters of each side, posed: standard, spear, pavise, crossbow, knights. |
 | `screenshot-6-phone.png` | 1920 × 1080 | Three phone screens (390 × 844): the title, a match, the chase in English. |
+| `screenshot-7-bologna.png` | 1920 × 1080 | Porta San Felice in 1325: the palisade, the brick gates, the well, Bologna's houses and towers. |
 | `listing.md` | | The store text in Italian and English, credits and licences, the classification. |
 
 No preview video: headless software rendering gives two or three frames a second, which would
@@ -24,11 +25,11 @@ record as a slideshow. A trailer wants a real GPU (record the browser on a deskt
 
 ## Where each goes
 
-**Wavedash** (Developer Portal): cover `cover.png`; screenshots 1 to 6 in order; description,
+**Wavedash** (Developer Portal): cover `cover.png`; screenshots 1 to 7 in order; description,
 genre and tags from `listing.md`. The game id goes in `wavedash.toml` (empty now) or the
 repository variable `WAVEDASH_GAME_ID_ZAPPOLINO`.
 
-**itch.io** (Edit game): cover `itch-cover.png`; banner `itch-banner.png`; the six screenshots;
+**itch.io** (Edit game): cover `itch-cover.png`; banner `itch-banner.png`; the seven screenshots;
 the long description and credits; the classification from `listing.md`; the HTML5 build pushed
 by `tools/itch.sh` (`sirmmo/zappolino:html5`), "This file will be played in the browser",
 viewport 1280 × 720, mobile friendly, fullscreen button. The game needs WebGL 2.

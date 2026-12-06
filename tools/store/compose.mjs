@@ -41,6 +41,7 @@ const PAGES = [
   ['screenshot-3-zappolino.png', 1920, 1080, `<div class="bg" style="background-image:url(${img('zappolino')})"></div>`],
   ['screenshot-4-corsa.png', 1920, 1080, `<div class="bg" style="background-image:url(${img('corsa')})"></div>`],
   ['screenshot-5-fighters.png', 1920, 1080, `<div class="bg" style="background-image:url(${img('fighters')})"></div><div class="cap">Bologna e Modena: alfieri, fanti, pavesari, balestrieri, cavalieri</div>`],
+  ['screenshot-7-bologna.png', 1920, 1080, `<div class="bg" style="background-image:url(${img('bologna')})"></div><div class="cap">Porta San Felice, 1325: la palizzata, le porte in mattoni, il pozzo</div>`],
   ['screenshot-6-phone.png', 1920, 1080, `<div class="bg" style="background-image:url(${img('attract')});filter:blur(6px) brightness(0.6)"></div>
     <div class="phones"><div class="phone"><img src="${img('phone-title')}"></div><div class="phone"><img src="${img('phone-game')}"></div><div class="phone"><img src="${img('phone-corsa')}"></div></div>`],
 ];

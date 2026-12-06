@@ -12,6 +12,7 @@ const SHOTS = [
   ['zappolino', 'play=zappolino&team=bologna&cls=balestriere&spectate=17&maxdt=0.5', 110000, 1920, 1080],
   ['corsa', 'play=corsa&team=modena&cls=cavaliere&spectate=15&maxdt=0.5', 110000, 1920, 1080],
   ['fighters', 'showcase=2', 30000, 1920, 1080],
+  ['bologna', 'attract=corsa&noui=1&look=118,0,0,10,26,4', 60000, 1920, 1080],
   ['phone-game', 'play=secchia&team=bologna&cls=pavesaro&maxdt=0.4', 50000, 390, 844, true],
   ['phone-title', 'maxdt=0.4', 40000, 390, 844, true],
   ['phone-corsa', 'play=corsa&team=modena&cls=fante&lang=en&maxdt=0.5', 60000, 390, 844, true],

@@ -18,7 +18,7 @@ Cinque combattenti, riconoscibili a colpo d'occhio nelle livree dei due comuni (
 
 Tre modi: **La Secchia**, una secchia a metà campo; **Zappolino 1325**, lo scenario storico, con Modena in minor numero all'attacco del pozzo di Bologna; **La corsa alla secchia**, l'inseguimento fin sotto la palizzata e le porte di Bologna. Ogni regola si accende e si spegne da sola, con regole preimpostate (Classica, Arcade, Storica, Mischia, Caos).
 
-La mappa è vera: il rilievo dal modello Copernicus, strade, fiumi, paesi, boschi e vigne da OpenStreetMap; il Samoggia, Monteveglio, il castello di Zappolino, la Bersagliera, il Reno e Porta San Felice. Una pagina di storia con le fonti; i versi del Tassoni, con canto e stanza, quando la secchia passa di mano.
+La mappa è vera: il rilievo dal modello Copernicus, strade, fiumi, paesi, boschi e vigne da OpenStreetMap; il Samoggia, Monteveglio con la sua abbazia, il castello di Zappolino, la Bersagliera, il Reno e Porta San Felice. Case coloniche in mattoni, sasso e intonaco, fienili sotto i portici, cappelle, torri, la palizzata di Bologna del 1325 e le sue porte. Una pagina di storia con le fonti e un riferimento storico: perché *La secchia rapita* non è storia, e l'antico confine tra la Modena longobarda e la Bologna dell'Esarcato di Ravenna. I versi del Tassoni, con canto e stanza, quando la secchia passa di mano.
 
 Da soli contro il computer, oppure online: apri una stanza, manda il link, scegliete la parte. Nel browser, su computer (tastiera e mouse) e su telefono (comandi a sfioramento). Comico ed eroico, mai cruento: chi cade fa una capriola, vede le stelle e torna in campo.
 
@@ -42,7 +42,7 @@ Five fighters, readable at a glance in the two communes' liveries (Bologna, a re
 
 Three modes: **The Bucket**, one bucket at a well mid-field; **Zappolino 1325**, the historical scenario, outnumbered Modena attacking Bologna's well; **The race for the bucket**, the pursuit to Bologna's palisade and gates. Every rule is its own toggle, with presets (Classic, Arcade, Historical, Melee, Chaos).
 
-The map is real: relief from the Copernicus DEM, roads, rivers, villages, woods and vineyards from OpenStreetMap; the Samoggia, Monteveglio, Zappolino's castle, the Bersagliera, the Reno and Porta San Felice. A history page with its sources; Tassoni's lines, with canto and stanza, whenever the bucket changes hands.
+The map is real: relief from the Copernicus DEM, roads, rivers, villages, woods and vineyards from OpenStreetMap; the Samoggia, Monteveglio and its abbey, Zappolino's castle, the Bersagliera, the Reno and Porta San Felice. Farmhouses in brick, field stone and plaster, barns over porticoes, chapels, towers, Bologna's palisade of 1325 and its gates. A history page with its sources and a historical note: why *La secchia rapita* is not history, and the old frontier between Lombard Modena and Bologna in the Exarchate of Ravenna. Tassoni's lines, with canto and stanza, whenever the bucket changes hands.
 
 Solo against the computer, or online: open a room, send the link, pick your sides. In the browser, on desktop (keys and mouse) and on phones (touch controls). Comic and heroic, never gory: the fallen tumble over, see stars and come back.
 
@@ -50,7 +50,7 @@ Solo against the computer, or online: open a room, send the link, pick your side
 
 ## Credits and licences (both pages)
 
-A game by Marco Montanari. Code GPL-3.0-or-later; Godot 4.4 (MIT). Trees and horse by Kenney (CC0); fonts IM Fell English and Alegreya (SIL OFL); sounds and music made for the game. Map data © OpenStreetMap contributors (ODbL); relief Copernicus DEM GLO-30 © DLR e.V. 2010-2014 and © Airbus Defence and Space GmbH 2014-2018, provided under COPERNICUS by the European Union and ESA. Tassoni's *La secchia rapita* is in the public domain (text from Wikisource). Online rooms on Lilienstern's realtime server. Source: https://github.com/sirmmo/zappolino
+A game by Marco Montanari. Code GPL-3.0-or-later; Godot 4.4 (MIT). Trees and horse by Kenney (CC0); the buildings' textures and small models from Quaternius's Medieval Village MegaKit (CC0); fonts IM Fell English and Alegreya (SIL OFL); sounds and music made for the game. Map data © OpenStreetMap contributors (ODbL); relief Copernicus DEM GLO-30 © DLR e.V. 2010-2014 and © Airbus Defence and Space GmbH 2014-2018, provided under COPERNICUS by the European Union and ESA. Tassoni's *La secchia rapita* is in the public domain (text from Wikisource). Online rooms on Lilienstern's realtime server. Source: https://github.com/sirmmo/zappolino
 
 ## Classification
 
