@@ -176,12 +176,12 @@ func _hud() -> void:
 	layer.add_child(hud)
 	if app != null and app.params.has("nohud"):
 		layer.visible = false
-		hud.set_map(scenery.minimap_image)
-		hud.show_map = app == null or app.opt("minimap", true)
-		touch = TouchControls.new()
-		layer.add_child(touch)
-		touch.visible = touch_mode
-		touch.pressed.connect(_on_touch_button)
+	hud.set_map(scenery.minimap_image)
+	hud.show_map = app == null or app.opt("minimap", true)
+	touch = TouchControls.new()
+	layer.add_child(touch)
+	touch.visible = touch_mode
+	touch.pressed.connect(_on_touch_button)
 
 
 func _connect_sim() -> void:
