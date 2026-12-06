@@ -129,8 +129,8 @@ func _environment(quality: int) -> void:
 	e.sky = sky
 	e.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
 	e.ambient_light_color = Color(0.55, 0.60, 0.70)
-	e.ambient_light_energy = 0.6
-	e.tonemap_exposure = 0.95
+	e.ambient_light_energy = 0.5
+	e.tonemap_exposure = 0.9
 	e.tonemap_mode = Environment.TONE_MAPPER_FILMIC
 	e.fog_enabled = true
 	e.fog_light_color = Color(0.84, 0.79, 0.70)
@@ -142,8 +142,8 @@ func _environment(quality: int) -> void:
 	# A low November sun from the south-west: the battle was fought towards evening.
 	sun = DirectionalLight3D.new()
 	sun.rotation_degrees = Vector3(-26, -140, 0)
-	sun.light_color = Color(1.0, 0.93, 0.83)
-	sun.light_energy = 1.0
+	sun.light_color = Color(1.0, 0.92, 0.82)
+	sun.light_energy = 0.85
 	sun.shadow_enabled = quality > 0 and app != null and app.opt("shadows", true)
 	sun.directional_shadow_max_distance = 70.0
 	sun.directional_shadow_mode = DirectionalLight3D.SHADOW_ORTHOGONAL
@@ -210,6 +210,7 @@ func start_offline(m: String, rules: Dictionary, team: int, cls: String, pname: 
 	_make_views()
 	_connect_sim()
 	_hud()
+	_goal_rings()
 	_debug_hide()
 	var me := me()
 	if me != null:
@@ -288,10 +289,19 @@ func start_online(netbus, start: Dictionary) -> void:
 	_make_views()
 	_connect_sim()
 	_hud()
+	_goal_rings()
 	var me := me()
 	if me != null:
 		cam_yaw = me.h
 	_quip("start")
+
+
+## Only the goals that count in this mode are marked (in the scenarios, only Modena's).
+func _goal_rings() -> void:
+	for t in 2:
+		var ring := scenery.root.get_node_or_null("Goal%d" % t)
+		if ring != null:
+			ring.visible = sim.can_score(t)
 
 
 ## For measuring: ?hide=Trees,Terrain,fighters,hud... hides those layers.
@@ -465,7 +475,7 @@ func _read_input(dt: float) -> void:
 func _process(dt: float) -> void:
 	if sim == null:
 		return
-	dt = minf(dt, 0.1)
+	dt = minf(dt, float(app.params.get("maxdt", "0.1")) if app != null else 0.1)
 	if not online:
 		if paused:
 			if attract and my_id == 0 and bucket_node != null and sim.b_state == Sim.B.CARRIED:
@@ -551,7 +561,15 @@ func _update_views(dt: float) -> void:
 func _update_camera(dt: float) -> void:
 	var f := me()
 	var target: Vector3
-	if attract or f == null:
+	var spectate: bool = app != null and app.params.has("spectate") and not attract
+	if spectate:
+		var c2 := sim.carrier()
+		var focus2 := sim.b_pos if c2 == null else c2.pos
+		target = Vector3(focus2.x, world.height_v(focus2) + 1.6, focus2.y)
+		cam_yaw += dt * 0.05
+		cam_pitch = 0.36
+		cam_dist = float(app.params.get("spectate", "14"))
+	elif attract or f == null:
 		# The title's camera: slowly round the bucket's well, or after the carrier.
 		var c := sim.carrier()
 		var focus := sim.b_pos if c == null else c.pos
@@ -574,7 +592,7 @@ func _update_camera(dt: float) -> void:
 	if shake > 0.0:
 		shake = maxf(0.0, shake - dt * 2.5)
 		pos += Vector3(randf_range(-1, 1), randf_range(-1, 1), randf_range(-1, 1)) * shake * 0.25
-	if attract:
+	if attract or spectate:
 		cam.position = cam.position.lerp(pos, clampf(dt * 1.5, 0, 1))
 	else:
 		cam.position = pos

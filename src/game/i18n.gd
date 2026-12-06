@@ -81,6 +81,7 @@ const S := {
 	"r_bucket_return": ["La secchia abbandonata torna al pozzo", "A dropped bucket returns to its well"],
 	"r_return_time": ["…dopo secondi", "…after seconds"],
 	"r_knight_carry": ["I cavalieri portano la secchia (lenti)", "Knights may carry the bucket (slowly)"],
+	"r_defender_saves": ["Negli scenari Bologna riporta al pozzo la secchia caduta toccandola", "In the scenarios Bologna takes a dropped bucket home by touching it"],
 	"r_carrier_marker": ["Chi porta la secchia è segnato sulla mappa", "The carrier is marked on the map"],
 	"r_class_cavaliere": ["Cavalieri", "Knights"],
 	"r_class_balestriere": ["Balestrieri", "Crossbowmen"],

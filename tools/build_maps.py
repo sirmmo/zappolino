@@ -407,6 +407,10 @@ class Map:
         for (x, z, rot, hw, hd, s) in self.houses:
             if self.inside(x, z):
                 self.boxes.append([x, z, rot, hw, hd])
+        # The wells' brick curbs (the bucket is still within reach from the curb).
+        for k, p in self.points.items():
+            if k.startswith("pozzo"):
+                self.circles.append([r2(p[0]), r2(p[1]), 1.15])
 
     def clear_pt(self, x, z, r=0.8):
         """Is (x, z) clear of every obstacle (for spawns)?"""
@@ -496,8 +500,12 @@ def build_campo(dem, lines, places):
     modena = (ziribega[0] - 6, ziribega[1] - 4)
     bologna = (castello[0] - 14, castello[1] - 6)
     mid = ((modena[0] + bologna[0]) / 2, (modena[1] + bologna[1]) / 2)
-    # La Secchia's well: half-way between the camps, so neither side is nearer.
-    pozzo_campo = (mid[0], mid[1] - 8)
+    # La Secchia's well: between the camps where both sides take as long to reach it and to get
+    # home with it (measured with tests/reach.gd: the way from Modena's plateau is quicker, so
+    # the well sits a little nearer Bologna than half-way).
+    to_bo = ((bologna[0] - mid[0]), (bologna[1] - mid[1]))
+    L = math.hypot(*to_bo)
+    pozzo_campo = (mid[0] + to_bo[0] / L * 3.5, mid[1] + to_bo[1] / L * 3.5 - 8)
     # Zappolino 1325's well: Bologna's, in front of its line on the slope, a good way from its camp.
     pozzo_bologna = (bologna[0] + (modena[0] - bologna[0]) * 0.3, bologna[1] + (modena[1] - bologna[1]) * 0.3 - 6)
     m.points.update({"campo_modena": modena, "campo_bologna": bologna, "pozzo_campo": pozzo_campo,

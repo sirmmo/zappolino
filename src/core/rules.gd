@@ -20,6 +20,7 @@ const DEFS := [
 	{"id": "return_time", "kind": "int", "def": 20, "min": 5, "max": 60, "step": 5, "group": "bucket"},
 	{"id": "knight_carry", "kind": "bool", "def": false, "group": "bucket"},
 	{"id": "carrier_marker", "kind": "bool", "def": true, "group": "bucket"},
+	{"id": "defender_saves", "kind": "bool", "def": true, "group": "bucket"},
 
 	{"id": "class_cavaliere", "kind": "bool", "def": true, "group": "classes"},
 	{"id": "class_balestriere", "kind": "bool", "def": true, "group": "classes"},

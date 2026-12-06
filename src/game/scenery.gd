@@ -63,8 +63,8 @@ func _noise(x: float, z: float, s: float) -> float:
 
 
 func _ground_color(x: float, z: float, y: float, slope: float) -> Color:
-	var grass := Color(0.38, 0.42, 0.21)
-	var dry := Color(0.56, 0.49, 0.28)
+	var grass := Color(0.34, 0.40, 0.20)
+	var dry := Color(0.52, 0.46, 0.27)
 	var earth := Color(0.42, 0.31, 0.20)
 	var n := _noise(x, z, 18.0) * 0.6 + _noise(x, z, 5.0) * 0.4
 	var c := grass.lerp(dry, clampf(n * 1.3 - 0.25, 0.0, 1.0))
@@ -515,10 +515,16 @@ func _camps() -> void:
 		var flag := Models.banner(t, 5.0, Vector2(1.5, 1.9))
 		flag.position = Vector3(fp.x, h(fp.x, fp.y) - 0.1, fp.y)
 		root.add_child(flag)
-		# Tents around the camp.
+		# Tents around the camp (where the side comes back from a fall).
+		var camp := p
+		if not world.spawns[t].is_empty():
+			camp = Vector2.ZERO
+			for sp in world.spawns[t]:
+				camp += sp
+			camp /= world.spawns[t].size()
 		for k in 5:
 			var a := k * 1.3 + t * 0.7
-			var q := p + Vector2(cos(a), sin(a)) * (r + 4.0 + k % 2 * 3.0)
+			var q := camp + Vector2(cos(a), sin(a)) * (13.0 + k % 2 * 3.0)
 			if not world.clear(q, 2.0):
 				continue
 			tents.append(Transform3D(Basis(Vector3.UP, a).scaled(Vector3(3.0, 2.4, 3.6)), Vector3(q.x, h(q.x, q.y) + 1.1, q.y)))
@@ -561,7 +567,7 @@ func _label(text: String, p: Vector2, up: float, seen: Dictionary) -> void:
 	var l := Label3D.new()
 	l.text = text
 	l.billboard = BaseMaterial3D.BILLBOARD_ENABLED
-	l.font_size = 64
+	l.font_size = 48
 	l.pixel_size = 0.03
 	l.visibility_range_begin = 30.0
 	l.outline_size = 0

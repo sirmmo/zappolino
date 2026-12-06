@@ -75,7 +75,8 @@ func _ready() -> void:
 		online.open(params.get("room", ""))
 	else:
 		_attract_start()
-		show_title()
+		if not params.has("noui"):
+			show_title()
 
 
 func _process(dt: float) -> void:

@@ -358,7 +358,7 @@ func wants_pickup(f: Fighter) -> bool:
 		return false
 	if not may_carry(f):
 		return false
-	if attackers_only() and f.team == Defs.BOLOGNA and b_state == B.WELL:
+	if attackers_only() and f.team == Defs.BOLOGNA and (b_state == B.WELL or not rules["defender_saves"]):
 		return false
 	return f.pos.distance_to(b_pos) <= Defs.PICKUP_RADIUS + f.radius()
 
@@ -658,7 +658,7 @@ func _apply_claim(from: int, d: Dictionary, ts: int) -> void:
 	var inner: Dictionary = d.get("data", {}) if typeof(d.get("data")) == TYPE_DICTIONARY else {}
 	var f: Fighter = fighters.get(int(inner.get("f", 0)))
 	var ok := f != null and f.owner == from and phase == "play" and bucket_free() and may_carry(f)
-	if ok and attackers_only() and f.team == Defs.BOLOGNA and b_state == B.WELL:
+	if ok and attackers_only() and f.team == Defs.BOLOGNA and (b_state == B.WELL or not rules["defender_saves"]):
 		ok = false
 	if not ok:
 		# The resource is spent: the next claim is for the next generation.
