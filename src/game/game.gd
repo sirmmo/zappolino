@@ -173,8 +173,9 @@ func _hud() -> void:
 	var layer := CanvasLayer.new()
 	layer.layer = 5
 	add_child(layer)
-	if true:
-		layer.add_child(hud)
+	layer.add_child(hud)
+	if app != null and app.params.has("nohud"):
+		layer.visible = false
 		hud.set_map(scenery.minimap_image)
 		hud.show_map = app == null or app.opt("minimap", true)
 		touch = TouchControls.new()

@@ -90,8 +90,14 @@ static func preset(name: String) -> Dictionary:
 ## A preset's rules for a mode: the mode's own goal count unless the preset sets one.
 static func for_mode(name: String, mode: String) -> Dictionary:
 	var r := preset(name)
+	var md: Dictionary = Defs.MODES.get(mode, Defs.MODES["secchia"])
 	if not PRESETS.get(name, {}).has("score_limit"):
-		r["score_limit"] = Defs.MODES.get(mode, Defs.MODES["secchia"])["score"]
+		r["score_limit"] = md["score"]
+	# A mode's own proposals (the host may still change them).
+	var own: Dictionary = md.get("rules", {})
+	for k in own:
+		if not PRESETS.get(name, {}).has(k):
+			r[k] = own[k]
 	return r
 
 
@@ -171,7 +177,8 @@ static func diff(r: Dictionary) -> Dictionary:
 static func team_sizes(r: Dictionary, mode: String) -> Array:
 	var n: int = r.get("team_size", 6)
 	var sym: bool = Defs.MODES.get(mode, Defs.MODES["secchia"])["sym"]
-	if sym or not r.get("historic_numbers", true) or n < 2:
+	# Only at Zappolino itself was Bologna's army the larger; in the chase it had just been routed.
+	if sym or mode != "zappolino" or not r.get("historic_numbers", true) or n < 2:
 		return [n, n]
 	# One more for Bologna: a token of its larger army (the real odds, several to one, would not
 	# make a game; the bot simulation in tests/sim_bots.gd keeps the scenarios winnable).

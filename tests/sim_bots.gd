@@ -12,9 +12,13 @@ func _init() -> void:
 	var preset: String = args[1] if args.size() > 1 else "classica"
 	var only: String = args[2] if args.size() > 2 else ""
 	var over := {}
+	var base := "res://maps/"
 	if args.size() > 3:
 		for kv in args[3].split(",", false):
 			var p := kv.split("=")
+			if p[0] == "maps":
+				base = p[1]
+				continue
 			over[p[0]] = int(p[1]) if p[1].is_valid_int() else (p[1] == "true")
 	var bad := 0
 	var report := {}
@@ -36,7 +40,7 @@ func _init() -> void:
 			var sim := Sim.new()
 			sim.bus = bus
 			bus.sim = sim
-			world = World.load_map(Defs.MODES[mode]["map"])
+			world = World.load_map(Defs.MODES[mode]["map"], base)
 			sim.setup(world, r, mode, specs, 0, 1000 + k)
 			var bots := Bots.new(sim, int(r["bot_level"]), 2000 + k)
 			for id in sim.ids:

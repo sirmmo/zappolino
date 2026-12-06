@@ -28,7 +28,8 @@ computer, or online in a room with friends. Built with [Godot](https://godotengi
 * **La corsa alla secchia** (the chase). The road across the plain to Bologna: the walls (a
   palisade in 1325) and three gates, Porta San Felice in the middle. The bucket is at a well in
   front of the gate; the pursuers camp past the Reno and must carry it back across the Lavino, the
-  road home to Modena, while the city pours out of its gates.
+  road home to Modena, while the city pours out of its gates. Here the sides are even: Bologna's
+  army had just been routed.
 
 ## The bucket's rules
 
@@ -37,7 +38,8 @@ computer, or online in a room with friends. Built with [Godot](https://godotengi
   **pass** it (Q: to the ally most in front, or ten metres ahead: it flies, lands, and anyone can
   take it) or **put it down** (F).
 * **A dropped bucket** (put down, or fallen with its carrier) returns to its well after 20 s if
-  nobody takes it. In the scenarios a Bolognese who touches it takes it straight home.
+  nobody takes it (12 s in the chase). In *Zappolino 1325* a Bolognese who touches it takes it
+  straight home (a toggle; off by default in the chase).
 * **Scoring:** carry it into your goal (your camp; in the scenarios only Modena scores).
 * **Mounted knights** cannot pick it up (you need to get down to lift a bucket); a rule lets them
   carry it, at half speed.
@@ -69,16 +71,18 @@ together. Online, the host's rules go in the room's settings: everyone sees them
 plays by them.
 
 * **Match:** fighters per side (1–8), computer fighters in the empty places, their skill, length
-  (minutes, or none), buckets to win, historic numbers (one more Bolognese in the scenarios),
+  (minutes, or none), buckets to win, historic numbers (one more Bolognese at Zappolino),
   attacker waves (in the scenarios Modena comes back in half the time).
 * **The bucket:** slows its carrier; the carrier is unarmed; passing; dropping; returns to the
-  well (and after how long); knights may carry it; the carrier is marked on the map.
+  well (and after how long); knights may carry it; the carrier is marked on the map; in the
+  scenarios, Bologna's touch takes a dropped bucket home.
 * **Fighters:** each of the five classes on or off.
 * **Combat:** the fallen come back (and after how long); friendly fire; pavises block; standards
   and the rally; spears against horses; the knights' charge; blows push back; sprinting.
 * **The land:** climbs slow you; rivers slow you; hills stop bolts.
 
-Presets: **Classica** (the defaults), **Arcade** (quick returns, knights carry, flat-footed land,
+Each mode proposes a few values when chosen (buckets to win: 3, 1, 1; the chase: no touch-return,
+a 12 s return); the host may change them. Presets: **Classica** (the defaults), **Arcade** (quick returns, knights carry, flat-footed land,
 five buckets), **Storica** (friendly fire, no carrier marker, slower returns), **Mischia** (no
 knights or crossbows), **Caos** (everything loose: friendly fire, carriers armed and fast, two-second
 returns).

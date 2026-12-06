@@ -28,7 +28,7 @@ import sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 RAW = os.path.join(ROOT, "data", "raw")
-OUT = os.path.join(ROOT, "maps")
+OUT = os.environ.get("MAPS_OUT") or os.path.join(ROOT, "maps")
 
 M_LAT = 110574.0
 M_LON0 = 111320.0
@@ -502,10 +502,12 @@ def build_campo(dem, lines, places):
     mid = ((modena[0] + bologna[0]) / 2, (modena[1] + bologna[1]) / 2)
     # La Secchia's well: between the camps where both sides take as long to reach it and to get
     # home with it (measured with tests/reach.gd: the way from Modena's plateau is quicker, so
-    # the well sits a little nearer Bologna than half-way).
+    # the well sits a little nearer Bologna than half-way; tests/sim_bots.gd swept the
+    # offset: 0.75 m gave 8 wins each in 16 matches).
     to_bo = ((bologna[0] - mid[0]), (bologna[1] - mid[1]))
     L = math.hypot(*to_bo)
-    pozzo_campo = (mid[0] + to_bo[0] / L * 3.5, mid[1] + to_bo[1] / L * 3.5 - 8)
+    shift = float(os.environ.get("WELL_SHIFT", "0.75"))
+    pozzo_campo = (mid[0] + to_bo[0] / L * shift, mid[1] + to_bo[1] / L * shift - 8)
     # Zappolino 1325's well: Bologna's, in front of its line on the slope, a good way from its camp.
     pozzo_bologna = (bologna[0] + (modena[0] - bologna[0]) * 0.3, bologna[1] + (modena[1] - bologna[1]) * 0.3 - 6)
     m.points.update({"campo_modena": modena, "campo_bologna": bologna, "pozzo_campo": pozzo_campo,

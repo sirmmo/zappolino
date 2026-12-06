@@ -49,7 +49,8 @@ const CLASS_ORDER := ["cavaliere", "balestriere", "pavesaro", "fante", "alfiere"
 const MODES := {
 	"secchia": {"map": "campo", "well": "pozzo_campo", "sym": true, "order": 0, "score": 3},
 	"zappolino": {"map": "campo", "well": "pozzo_bologna", "sym": false, "order": 1, "score": 1},
-	"corsa": {"map": "strada", "well": "pozzo_san_felice", "sym": false, "order": 2, "score": 1},
+	"corsa": {"map": "strada", "well": "pozzo_san_felice", "sym": false, "order": 2, "score": 1,
+		"rules": {"defender_saves": false, "return_time": 12}},
 }
 const MODE_ORDER := ["secchia", "zappolino", "corsa"]
 

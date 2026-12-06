@@ -32,10 +32,10 @@ const logo = (size, top, sub = true) => `<div class="logo" style="top:${top}px;f
   <span class="arms mo" style="width:${size * 0.55}px;height:${size * 0.68}px"></span>
   ${sub ? `<div class="sub" style="font-size:${size * 0.42}px;margin-top:${size * 0.05}px">La secchia rapita</div>` : ''}</div>`;
 const PAGES = [
-  ['cover.png', 1920, 1080, `<div class="bg" style="background-image:url(${img('attract')})"></div><div class="shade"></div>${logo(150, 70)}`],
+  ['cover.png', 1920, 1080, `<div class="bg" style="background-image:url(${img('cover')})"></div><div class="shade"></div>${logo(150, 70)}`],
   ['itch-cover.png', 630, 500, `<div class="bg" style="background-image:url(${img('fighters')});background-position:45% 60%"></div><div class="shade"></div>${logo(62, 22)}`],
-  ['itch-banner.png', 1920, 600, `<div class="bg" style="background-image:url(${img('attract')});background-position:center 60%"></div><div class="shade"></div>${logo(140, 150)}`],
-  ['itch-banner-960.png', 960, 300, `<div class="bg" style="background-image:url(${img('attract')});background-position:center 60%"></div><div class="shade"></div>${logo(70, 75)}`],
+  ['itch-banner.png', 1920, 600, `<div class="bg" style="background-image:url(${img('cover')});background-position:center 60%"></div><div class="shade"></div>${logo(140, 150)}`],
+  ['itch-banner-960.png', 960, 300, `<div class="bg" style="background-image:url(${img('cover')});background-position:center 60%"></div><div class="shade"></div>${logo(70, 75)}`],
   ['screenshot-1-title.png', 1920, 1080, `<div class="bg" style="background-image:url(${img('title')})"></div>`],
   ['screenshot-2-secchia.png', 1920, 1080, `<div class="bg" style="background-image:url(${img('secchia')})"></div>`],
   ['screenshot-3-zappolino.png', 1920, 1080, `<div class="bg" style="background-image:url(${img('zappolino')})"></div>`],

@@ -18,7 +18,8 @@ real bucket), the game says so or chooses openly.
   circle (the Circla) was a palisade and ditch, its brick walls begun in 1327: the game draws a
   palisade, with the gates in brick (Porta San Felice's form in 1325 is not documented). The
   well stands "non lunge da la porta" (Tassoni, I, 43), in front of the gate, which is where most
-  sources put it. The pursuers' goal is the Lavino crossing, the road home to Modena.
+  sources put it. The pursuers' goal is the Lavino crossing, the road home to Modena. The sides
+  are even here: Bologna's army had just been routed.
 * **"La Secchia"** (the main mode): a well half-way between the camps is the game's invention, so
   that neither side is nearer the one bucket.
 * **The arms:** Bologna, a red cross on white (from the 1259 statutes; the Angevin chief it

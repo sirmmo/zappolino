@@ -37,8 +37,10 @@ func test_team_sizes() -> void:
 	var r := Rules.defaults()
 	T.eq(Rules.team_sizes(r, "secchia"), [6, 6], "symmetric")
 	T.eq(Rules.team_sizes(r, "zappolino"), [7, 6], "Modena outnumbered")
+	T.eq(Rules.team_sizes(r, "corsa"), [6, 6], "even in the chase: Bologna had been routed")
 	r["historic_numbers"] = false
-	T.eq(Rules.team_sizes(r, "corsa"), [6, 6], "even when turned off")
+	T.eq(Rules.team_sizes(r, "zappolino"), [6, 6], "even when turned off")
+	T.eq(Rules.for_mode("classica", "corsa")["defender_saves"], false, "the chase proposes its own rules")
 
 
 func test_roster_fills_and_respects_classes() -> void:
