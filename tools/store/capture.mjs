@@ -7,7 +7,7 @@ const SHOTS = [
   // name, query, wait (ms), width, height, phone
   ['title', 'maxdt=0.4', 80000, 1920, 1080],
   ['attract', 'noui=1&maxdt=0.4', 90000, 1920, 1080],
-  ['cover', 'play=zappolino&team=modena&cls=fante&spectate=10&nohud=1&maxdt=0.5', 110000, 1920, 1080],
+  ['cover', 'play=corsa&team=modena&cls=fante&spectate=11&nohud=1&maxdt=0.5', 120000, 1920, 1080],
   ['secchia', 'play=secchia&team=modena&cls=fante&spectate=13&maxdt=0.5', 100000, 1920, 1080],
   ['zappolino', 'play=zappolino&team=bologna&cls=balestriere&spectate=17&maxdt=0.5', 110000, 1920, 1080],
   ['corsa', 'play=corsa&team=modena&cls=cavaliere&spectate=15&maxdt=0.5', 110000, 1920, 1080],
