@@ -5,6 +5,7 @@ config_version=5
 
 config/name="Zappolino 1325"
 config/description="La secchia rapita: capture-the-bucket on the hills of Zappolino, 15 November 1325."
+config/icon="res://icon.png"
 run/main_scene="res://main.tscn"
 config/features=PackedStringArray("4.4", "GL Compatibility")
 boot_splash/bg_color=Color(0.11, 0.09, 0.07, 1)

@@ -53,6 +53,10 @@ var _ret_sent := -1
 var _end_sent := false
 var _rally_local := {}
 var _turn := 0
+## Online, what each browser's clock decides alone (a fallen fighter's return, the bucket landing,
+## the start) waits this long (ms) past its moment; meanwhile an event stamped after the moment
+## makes it happen at once. So every browser judges every event by the same state.
+var lag_margin := 0
 
 
 func setup(w: World, r: Dictionary, m: String, specs: Array, start_ms: int, seed_in: int = 1) -> void:
@@ -166,20 +170,11 @@ func _place_at_spawn(f: Fighter) -> void:
 
 func step(dt: float) -> void:
 	var ms := now()
-	if phase == "wait" and ms >= t0:
-		phase = "play"
-		_fx("go", {})
+	_catch_up(ms - lag_margin)
 	for id in ids:
 		var f: Fighter = fighters[id]
-		if f.down and phase != "end" and ms >= f.back_at:
-			_revive(f)
 		f.swing = maxf(0.0, f.swing - dt)
 		f.shot = maxf(0.0, f.shot - dt)
-	if b_state == B.FLYING and ms >= b_land:
-		b_state = B.DROPPED
-		b_dropped = b_land
-		b_since = b_land
-		_fx("land", {"x": b_pos.x, "z": b_pos.y})
 	# A different fighter goes first each frame: nobody wins ties (a claim, a blow) by their id.
 	_turn += 1
 	var n := ids.size()
@@ -205,6 +200,23 @@ func step(dt: float) -> void:
 		fighters[id].record(ms)
 	if is_host() and phase == "play":
 		_referee(ms)
+
+
+## What time alone changes, up to server time ms: the start, returns from a fall, the bucket landing.
+func _catch_up(ms: int) -> void:
+	if phase == "wait" and ms >= t0:
+		phase = "play"
+		_fx("go", {})
+	if phase != "end":
+		for id in ids:
+			var f: Fighter = fighters[id]
+			if f.down and ms >= f.back_at:
+				_revive(f)
+	if b_state == B.FLYING and ms >= b_land:
+		b_state = B.DROPPED
+		b_dropped = b_land
+		b_since = b_land
+		_fx("land", {"x": b_pos.x, "z": b_pos.y})
 
 
 func _revive(f: Fighter) -> void:
@@ -572,6 +584,7 @@ func apply(ev: Dictionary) -> void:
 	var from: int = int(ev.get("from", 0))
 	var ts: int = int(ev.get("ts", now()))
 	var by_host := from == host
+	_catch_up(ts)
 	match type:
 		"claim": _apply_claim(from, d, ts)
 		"atk": _apply_atk(from, d, ts)

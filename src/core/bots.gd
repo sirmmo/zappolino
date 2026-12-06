@@ -13,6 +13,7 @@ var sim: Sim
 var level := 1
 var brain := {}
 var rng := RandomNumberGenerator.new()
+var all_mine := false     # also drive this side's human fighters (tests)
 var wave_until := 0        # attackers (asymmetric modes): until when the current wave pushes (ms)
 var wave_last := 0
 
@@ -37,7 +38,7 @@ func think(dt: float) -> void:
 	_waves()
 	for id in sim.ids:
 		var f: Fighter = sim.fighters[id]
-		if not f.bot or f.owner != sim.bus.me or f.down:
+		if not (f.bot or all_mine) or f.owner != sim.bus.me or f.down:
 			continue
 		var b := _b(f)
 		b["next"] -= dt

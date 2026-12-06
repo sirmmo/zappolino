@@ -1,0 +1,79 @@
+{
+ "game": "zappolino",
+ "stats": [
+  {
+   "id": "matches",
+   "name": "Matches played"
+  },
+  {
+   "id": "buckets",
+   "name": "Buckets carried home"
+  },
+  {
+   "id": "knockdowns",
+   "name": "Foes knocked down"
+  }
+ ],
+ "achievements": [
+  {
+   "id": "LA_SECCHIA_E_NOSTRA",
+   "title": "The bucket is ours!",
+   "description": "Carry the bucket to your camp."
+  },
+  {
+   "id": "PASSERINO",
+   "title": "Passerino",
+   "description": "Win \"Zappolino 1325\" as Modena, outnumbered."
+  },
+  {
+   "id": "MOCK_EPIC",
+   "title": "Mock-epic",
+   "description": "Fall twice carrying the bucket, then bring it home anyway."
+  },
+  {
+   "id": "PORTA_SAN_FELICE",
+   "title": "Porta San Felice",
+   "description": "Win \"The race for the bucket\" as Modena."
+  },
+  {
+   "id": "PRATI_DI_SALETTO",
+   "title": "The Prati di Saletto",
+   "description": "Hold the field as Bologna in \"Zappolino 1325\"."
+  },
+  {
+   "id": "ELENA",
+   "title": "Helen in a bucket",
+   "description": "Pass the bucket to an ally who brings it home."
+  },
+  {
+   "id": "CAPPONE",
+   "title": "It was a capon",
+   "description": "On foot, knock down a knight."
+  },
+  {
+   "id": "PAVESE",
+   "title": "The painted pavise",
+   "description": "Block five bolts in one match."
+  },
+  {
+   "id": "BALESTRA",
+   "title": "A bolt for the carrier",
+   "description": "As a crossbowman, knock down the bucket's carrier."
+  },
+  {
+   "id": "GONFALONE",
+   "title": "The standard",
+   "description": "Restore four allies with a single rally."
+  },
+  {
+   "id": "PALIO",
+   "title": "The palio under the walls",
+   "description": "Win \"The Bucket\" without conceding one (at least 3–0)."
+  },
+  {
+   "id": "IN_COMPAGNIA",
+   "title": "In company",
+   "description": "Finish an online match."
+  }
+ ]
+}

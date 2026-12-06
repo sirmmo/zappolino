@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, user-scalable=no, initial-scale=1.0, viewport-fit=cover">
+<title>Zappolino 1325 — La secchia rapita</title>
+<meta name="description" content="Capture the bucket on the real hills of Zappolino, 15 November 1325: Bologna against Modena, after Tassoni's La secchia rapita. In the browser, solo against the computer or online.">
+<meta name="theme-color" content="#2a1d12">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<!--
+  Zappolino 1325 (https://github.com/sirmmo/zappolino), GPL-3.0-or-later. A Godot 4.4 web export,
+  single-threaded: it needs no cross-origin isolation headers, so it runs on GitHub Pages, itch.io
+  and Wavedash as plain files. Achievements: openachievements (vendor/openachievements, MIT).
+-->
+<style>
+html, body, #canvas { margin: 0; padding: 0; border: 0; }
+body { background: #2a1d12; color: #f3e6cc; overflow: hidden; touch-action: none; font-family: Georgia, 'Times New Roman', serif; }
+#canvas { display: block; width: 100vw; height: 100vh; }
+#canvas:focus { outline: none; }
+#status { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center;
+  background: radial-gradient(ellipse at center, #4a3420 0%, #2a1d12 70%); text-align: center; padding: 16px; box-sizing: border-box; }
+#status h1 { font-weight: normal; font-variant: small-caps; letter-spacing: 0.06em; font-size: clamp(30px, 8vw, 56px); margin: 0 0 4px; color: #f6e7c8; }
+#status .sub { font-style: italic; color: #e0b866; font-size: clamp(16px, 4vw, 22px); margin-bottom: 22px; }
+#status .arms { display: flex; gap: 18px; justify-content: center; margin-bottom: 14px; }
+#status .arms span { width: 34px; height: 42px; display: block; border: 2px solid #20140a; border-radius: 2px 2px 14px 14px; }
+#status .bo { background: linear-gradient(90deg, transparent 40%, #c41a1a 40%, #c41a1a 60%, transparent 60%), linear-gradient(0deg, #f2efe6 36%, #c41a1a 36%, #c41a1a 54%, #f2efe6 54%); }
+#status .mo { background: linear-gradient(90deg, transparent 40%, #1f408f 40%, #1f408f 60%, transparent 60%), linear-gradient(0deg, #f3c225 36%, #1f408f 36%, #1f408f 54%, #f3c225 54%); }
+#status blockquote { font-style: italic; font-size: clamp(13px, 3.4vw, 16px); line-height: 1.5; color: #e9dcc0; margin: 0 0 6px; white-space: pre-line; }
+#status .ref { font-size: 12px; color: #b89e78; margin-bottom: 26px; }
+#bar { width: min(320px, 70vw); height: 10px; border: 1px solid #c9a56b; border-radius: 6px; overflow: hidden; background: #1c120a; }
+#fill { width: 0; height: 100%; background: linear-gradient(90deg, #a5651f, #e0b866); transition: width 0.2s; }
+#note { margin-top: 12px; font-size: 13px; color: #c9b38e; min-height: 1.2em; }
+#status-notice { display: none; margin-top: 14px; max-width: 520px; background: #5b3328; border: 1px solid #9b4e39; border-radius: 6px; padding: 12px; }
+</style>
+<script src="wavedash.js"></script>
+<script src="vendor/openachievements/openachievements.js"></script>
+<script src="achievements-text.js"></script>
+$GODOT_HEAD_INCLUDE
+</head>
+<body>
+<canvas id="canvas">Il tuo browser non supporta il canvas. / Your browser does not support the canvas.</canvas>
+<noscript>Serve JavaScript. / JavaScript is required.</noscript>
+<div id="status">
+  <div class="arms"><span class="bo" title="Bologna"></span><span class="mo" title="Modena"></span></div>
+  <h1>Zappolino 1325</h1>
+  <div class="sub" id="sub">La secchia rapita</div>
+  <blockquote>Vorrei cantar quel memorando sdegno
+ch’infiammò giá ne’ fieri petti umani
+un’infelice e vil Secchia di legno,
+che tolsero ai Petroni i Gemignani.</blockquote>
+  <div class="ref">— Alessandro Tassoni, <i>La secchia rapita</i>, canto I, 1</div>
+  <div id="bar"><div id="fill"></div></div>
+  <div id="note">Si sellano i cavalli…</div>
+  <div id="status-notice"></div>
+</div>
+<script src="$GODOT_URL"></script>
+<script>
+(function () {
+  var lang = (new URLSearchParams(location.search).get('lang')) || (function () { try { return localStorage.getItem('zappolino.lang'); } catch (e) { return null; } })() || ((navigator.language || 'it').slice(0, 2) === 'it' ? 'it' : 'it');
+  window.zapLang = lang;
+  if (lang === 'en') {
+    document.documentElement.lang = 'en';
+    document.getElementById('note').textContent = 'Saddling the horses…';
+    document.getElementById('sub').textContent = 'The stolen bucket';
+  }
+  // Achievements: kept in this browser, and reported to the platform where there is one.
+  try {
+    if (window.OpenAchievements) {
+      OpenAchievements.start({
+        manifest: 'achievements.json', wasm: 'vendor/openachievements/openachievements.wasm',
+        toastPosition: 'bottom',
+        localize: function (v) {
+          var t = (window.ZAP_ACH || {})[v.id];
+          var l = window.zapLang === 'en' ? 'en' : 'it';
+          return t ? { title: t[l][0], description: t[l][1] } : null;
+        },
+        unlockedText: lang === 'en' ? 'Achievement' : 'Traguardo',
+        listTitle: lang === 'en' ? 'Achievements' : 'Traguardi',
+      });
+    }
+  } catch (e) { console.warn('achievements:', e); }
+  // Installable and playable offline on the site (the Pages workflow adds sw.js; the store
+  // builds have none, and in an iframe there is no point).
+  var top = (function () { try { return window.top === window; } catch (e) { return false; } })();
+  if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol) && top) {
+    navigator.serviceWorker.register('sw.js').catch(function () {});
+  }
+})();
+
+const GODOT_CONFIG = $GODOT_CONFIG;
+const GODOT_THREADS_ENABLED = $GODOT_THREADS_ENABLED;
+const engine = new Engine(GODOT_CONFIG);
+(function () {
+  var status = document.getElementById('status');
+  var fill = document.getElementById('fill');
+  var notice = document.getElementById('status-notice');
+  function fail(err) {
+    console.error(err);
+    notice.style.display = 'block';
+    notice.textContent = (err && err.message) || String(err);
+    window.WavedashHook && window.WavedashHook.ready();
+  }
+  var missing = Engine.getMissingFeatures({ threads: GODOT_THREADS_ENABLED });
+  if (missing.length !== 0) {
+    fail('WebGL 2 is needed: ' + missing.join(', '));
+    return;
+  }
+  engine.startGame({
+    onProgress: function (current, total) {
+      if (current > 0 && total > 0) {
+        fill.style.width = (100 * current / total).toFixed(1) + '%';
+        window.WavedashHook && window.WavedashHook.progress(0.9 * current / total);
+      }
+    },
+  }).then(function () {
+    status.remove();
+  }, fail);
+})();
+</script>
+</body>
+</html>
