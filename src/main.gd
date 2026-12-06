@@ -23,6 +23,8 @@ const CFG := "user://zappolino.cfg"
 
 func _ready() -> void:
 	UI.init()
+	_rescale()
+	get_tree().root.size_changed.connect(_rescale)
 	_inputs()
 	_load()
 	params = _url_params()
@@ -81,6 +83,16 @@ func _process(dt: float) -> void:
 	if _hook_t <= 0.0:
 		_hook_t = 0.25
 		_hook()
+
+
+## The interface's scale from the screen's short side: readable on a phone held either way,
+## not huge on a big monitor.
+func _rescale() -> void:
+	var w := get_tree().root
+	var sz: Vector2 = w.size
+	var f := clampf(minf(sz.x, sz.y) / 640.0, 0.85, 1.6)
+	if absf(w.content_scale_factor - f) > 0.01:
+		w.content_scale_factor = f
 
 
 # ---------------------------------------------------------------------------------------------

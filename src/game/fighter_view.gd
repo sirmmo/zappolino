@@ -142,6 +142,7 @@ func _build(f: Fighter) -> void:
 		horse.scale = Vector3.ONE * 3.4
 		horse.rotation.y = PI * 0.5
 		add_child(horse)
+		_coat(horse, f.id)
 		horse_anim = _find(horse, "AnimationPlayer") as AnimationPlayer
 		if horse_anim != null:
 			for a in ["walk", "run"]:
@@ -163,6 +164,22 @@ func _build(f: Fighter) -> void:
 		cap.position = Vector3(0, 1.12, 0.1)
 		add_child(cap)
 		figure.position = Vector3(0, 0.85, 0)
+
+
+## A horse's coat: chestnut, bay or grey, darker legs, mane and tail.
+func _coat(n: Node, variant: int) -> void:
+	var coats := [Color(0.48, 0.28, 0.16), Color(0.36, 0.22, 0.13), Color(0.62, 0.58, 0.52), Color(0.30, 0.20, 0.14)]
+	var body_c: Color = coats[variant % coats.size()]
+	for c in n.get_children():
+		if c is MeshInstance3D:
+			var nm := String(c.name).to_lower()
+			var col := body_c
+			if nm.contains("leg"):
+				col = body_c.darkened(0.45)
+			elif nm.contains("tail"):
+				col = Color(0.12, 0.09, 0.07)
+			c.material_override = Models.mat(col, 0.9)
+		_coat(c, variant)
 
 
 func _find(n: Node, type: String) -> Node:

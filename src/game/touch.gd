@@ -36,13 +36,15 @@ func _ready() -> void:
 			b.add_theme_stylebox_override(st, sb)
 		add_child(b)
 		buttons[a] = b
-	_layout()
+	_layout.call_deferred()
 	resized.connect(_layout)
+	get_viewport().size_changed.connect(_layout)
 
 
 func _layout() -> void:
-	var w := size.x
-	var hh := size.y
+	var vs := get_viewport_rect().size
+	var w := vs.x
+	var hh := vs.y
 	var big := clampf(w * 0.2, 78, 110)
 	var small := big * 0.68
 	var place := func(a: String, cx: float, cy: float, s: float) -> void:
@@ -81,7 +83,7 @@ func _input(ev: InputEvent) -> void:
 				held[a] = true
 				pressed.emit(a)
 				buttons[a].modulate = Color(1.3, 1.2, 1.0)
-			elif ev.position.x < size.x * 0.45 and _stick_id < 0:
+			elif ev.position.x < get_viewport_rect().size.x * 0.45 and _stick_id < 0:
 				_stick_id = ev.index
 				_stick_origin = ev.position
 				_stick_pos = ev.position
@@ -123,5 +125,5 @@ func _draw() -> void:
 		draw_arc(_stick_origin, R, 0, TAU, 40, Color(1, 0.95, 0.85, 0.5), 2.0)
 		draw_circle(_stick_origin + stick * R, 26, Color(1, 0.95, 0.85, 0.55))
 	else:
-		var p := Vector2(110, size.y - 110)
+		var p := Vector2(110, get_viewport_rect().size.y - 110)
 		draw_arc(p, R * 0.8, 0, TAU, 40, Color(1, 0.95, 0.85, 0.25), 2.0)
