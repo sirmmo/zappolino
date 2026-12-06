@@ -11,6 +11,8 @@ var h := 200.0
 var nx := 2
 var nz := 2
 var cell := 200.0
+var x0 := -100.0          # the height grid's west edge (it may reach past the playable area: scenery)
+var z0 := -100.0          # its north edge
 var heights := PackedFloat32Array()
 var water := PackedByteArray()
 var points := {}          # name -> Vector2
@@ -35,6 +37,8 @@ static func flat(width: float = 200.0, depth: float = 120.0) -> World:
 	m.nx = 2
 	m.nz = 2
 	m.cell = maxf(width, depth)
+	m.x0 = -width * 0.5
+	m.z0 = -depth * 0.5
 	m.heights = PackedFloat32Array([0, 0, 0, 0])
 	m.water = PackedByteArray([0, 0, 0, 0])
 	m.points = {
@@ -69,6 +73,8 @@ static func load_map(map_id: String, base: String = "res://maps/") -> World:
 	m.nx = int(g["nx"])
 	m.nz = int(g["nz"])
 	m.cell = float(g["cell"])
+	m.x0 = float(g["x0"])
+	m.z0 = float(g["z0"])
 	var b := FileAccess.get_file_as_bytes(base + map_id + ".bin")
 	var n := m.nx * m.nz
 	m.heights.resize(n)
@@ -118,8 +124,8 @@ func for_mode(mode: String) -> void:
 # ---- heights
 
 func height(x: float, z: float) -> float:
-	var fx := clampf((x + w * 0.5) / cell, 0.0, nx - 1.001)
-	var fz := clampf((z + h * 0.5) / cell, 0.0, nz - 1.001)
+	var fx := clampf((x - x0) / cell, 0.0, nx - 1.001)
+	var fz := clampf((z - z0) / cell, 0.0, nz - 1.001)
 	var ix := int(fx)
 	var iz := int(fz)
 	var tx := fx - ix
@@ -145,8 +151,8 @@ func slope(p: Vector2, dir: Vector2) -> float:
 
 
 func is_water(p: Vector2) -> bool:
-	var ix := int(round((p.x + w * 0.5) / cell))
-	var iz := int(round((p.y + h * 0.5) / cell))
+	var ix := int(round((p.x - x0) / cell))
+	var iz := int(round((p.y - z0) / cell))
 	if ix < 0 or iz < 0 or ix >= nx or iz >= nz:
 		return false
 	return water[iz * nx + ix] == 1
