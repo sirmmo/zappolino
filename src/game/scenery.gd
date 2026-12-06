@@ -397,50 +397,166 @@ func _vines() -> void:
 
 
 # ---------------------------------------------------------------------------------------------
-# Houses: walls and roofs batched
+# Houses: farmhouses, barns, tower-houses, chapels in the country, porticoed houses in the city
+# (src/game/arch.gd), merged a chunk at a time into one mesh per material; far away, a plain
+# coloured shape in their place. Each sits on the footprint of its obstacle (its box in
+# world.gd): in the field nothing stands out of it at a fighter's height; beyond the field, where
+# nobody walks, the houses get their outside stairs and deeper porticoes, haystacks and carts.
+
+var _near := {}
+var _far := {}
+
+
+func _house_kinds() -> Array:
+	var out := []
+	var houses: Array = world.data.get("houses", [])
+	var city_x := INF
+	var wl: Dictionary = world.data.get("walls", {})
+	for g in wl.get("gates", []):
+		city_x = minf(city_x, float(g["x"]) + 6.0)
+	var hilly := world.id == "campo"
+	# The chapels: the house nearest each village's or town's point.
+	var church := {}
+	for pl in world.data.get("places", []):
+		if pl["kind"] not in ["village", "town"]:
+			continue
+		var best := -1
+		var bd := 28.0
+		for i in houses.size():
+			var d := Vector2(houses[i][0], houses[i][1]).distance_to(Vector2(pl["x"], pl["z"]))
+			if d < bd and float(houses[i][0]) < city_x:
+				bd = d
+				best = i
+		if best >= 0:
+			church[best] = true
+	for i in houses.size():
+		var hs: Array = houses[i]
+		var x: float = hs[0]
+		var z: float = hs[1]
+		var k := _hash(int(x * 10.0), int(z * 10.0))
+		var k2 := _hash(int(z * 7.0) + 11, int(x * 3.0) - 5)
+		var style := "plaster"
+		if hilly:
+			style = "stone" if k2 < 0.36 else ("brick" if k2 < 0.64 else "plaster")
+		else:
+			style = "brick" if k2 < 0.45 else "plaster"
+		var kind := "casa"
+		var storeys := int(hs[5])
+		if x > city_x:
+			kind = "citta"
+		elif church.has(i):
+			kind = "chiesa"
+		elif k < 0.13 and minf(hs[3], hs[4]) > 1.45:
+			kind = "torre"
+		elif k < 0.42 and hs[3] > 1.8:
+			kind = "fienile"
+		out.append({"kind": kind, "style": style, "storeys": storeys, "tint": int(k2 * 97.0) % 5, "seed": int(k * 1000.0)})
+	return out
+
 
 func _houses() -> void:
-	var walls := []
-	var wcols := []
-	var roofs := []
-	var rcols := []
-	for hs in world.data.get("houses", []):
+	var houses: Array = world.data.get("houses", [])
+	if houses.is_empty():
+		return
+	var t0 := Time.get_ticks_msec()
+	var kinds := _house_kinds()
+	for i in houses.size():
+		var hs: Array = houses[i]
 		var x: float = hs[0]
 		var z: float = hs[1]
 		var rot: float = hs[2]
 		var hw: float = hs[3]
 		var hd: float = hs[4]
-		var storeys: int = int(hs[5])
-		var hgt := 2.6 * storeys
+		var kd: Dictionary = kinds[i]
+		var open := not world.inside(Vector2(x, z), -4.0)
+		# Prefabs come in sizes 1.2 m apart, stretched to the footprint (by 15 % at most).
+		var w := maxf(3.6, snappedf(hw * 2.0, 1.2))
+		var d := maxf(2.4, snappedf(hd * 2.0, 1.2))
 		var y := minf(minf(h(x - hw, z - hd), h(x + hw, z + hd)), minf(h(x + hw, z - hd), h(x - hw, z + hd)))
-		var basis := Basis(Vector3.UP, -rot)
-		walls.append(Transform3D(basis.scaled(Vector3(hw * 2, hgt + 1.0, hd * 2)), Vector3(x, y + (hgt + 1.0) * 0.5 - 0.6, z)))
-		var k := _hash(int(x * 10), int(z * 10))
-		wcols.append((Models.BRICK if k < 0.62 else Models.PLASTER).darkened(_hash(int(z * 3), int(x * 3)) * 0.15))
-		roofs.append(Transform3D(basis.scaled(Vector3(hw * 2 + 0.5, 1.4, hd * 2 + 0.5)), Vector3(x, y + hgt + 0.3 + 0.1, z)))
-		rcols.append(Models.ROOF.darkened(k * 0.2))
-	if walls.is_empty():
-		return
-	var bm := BoxMesh.new()
-	bm.size = Vector3.ONE
-	_chunked(bm, walls, wcols, "HouseWalls", Models.vmat(0.95), 400.0)
-	var pm := PrismMesh.new()
-	pm.size = Vector3.ONE
-	_chunked(pm, roofs, rcols, "HouseRoofs", Models.vmat(0.9), 400.0)
+		var basis := Basis(Vector3.UP, -rot) * Basis.from_scale(Vector3(hw * 2.0 / w, 1.0, hd * 2.0 / d))
+		var at := Vector3(x, y, z)
+		var near := Arch.house(kd["kind"], w, d, kd["storeys"], kd["style"], kd["tint"], kd["seed"], open)
+		_merge(_near, at, near, basis)
+		_merge(_far, at, Arch.far_house(kd["kind"], kd["storeys"], kd["style"], kd["tint"]), Basis(Vector3.UP, -rot) * Basis.from_scale(Vector3(hw * 2.0, 1.0, hd * 2.0)))
+		if open and kd["kind"] in ["casa", "fienile"] and int(kd["seed"]) % 5 < 3:
+			_merge(_near, Vector3(x, h(x, z), z), Arch.yard(w, d, int(kd["seed"]) % 4), Basis(Vector3.UP, -rot))
+	_flush_chunks()
+	print("houses: %d in %d ms" % [houses.size(), Time.get_ticks_msec() - t0])
+
+
+## Adds a mesh (one surface per material, named) to the chunk holding at.
+func _merge(into: Dictionary, at: Vector3, mesh: ArrayMesh, basis: Basis) -> void:
+	var ck := _chunk(at)
+	if not into.has(ck):
+		into[ck] = {}
+	var origin := Vector3((ck.x + 0.5) * CHUNK, 0.0, (ck.y + 0.5) * CHUNK)
+	var xf := Transform3D(basis, at - origin)
+	for si in mesh.get_surface_count():
+		var m := mesh.surface_get_name(si)
+		if not into[ck].has(m):
+			var st := SurfaceTool.new()
+			st.begin(Mesh.PRIMITIVE_TRIANGLES)
+			into[ck][m] = st
+		into[ck][m].append_from(mesh, si, xf)
+
+
+func _flush_chunks() -> void:
+	var near_end: float = [95.0, 140.0, 260.0][detail]
+	for pair in [[_near, true], [_far, false]]:
+		var chunks: Dictionary = pair[0]
+		for ck in chunks:
+			var am := ArrayMesh.new()
+			for m in Arch.MATS:
+				if not chunks[ck].has(m):
+					continue
+				chunks[ck][m].commit(am)
+				am.surface_set_material(am.get_surface_count() - 1, Arch.material(m))
+			var mi := MeshInstance3D.new()
+			mi.name = "Houses" if pair[1] else "HousesFar"
+			mi.mesh = am
+			mi.position = Vector3((ck.x + 0.5) * CHUNK, 0.0, (ck.y + 0.5) * CHUNK)
+			if pair[1]:
+				mi.visibility_range_end = near_end
+				mi.visibility_range_end_margin = 8.0
+				mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON if detail > 0 else GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+			else:
+				mi.visibility_range_begin = near_end
+				mi.visibility_range_begin_margin = 8.0
+				mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+			root.add_child(mi)
+		chunks.clear()
 
 
 func _castles() -> void:
 	for c in world.data.get("castles", []):
-		var n := Models.castle(c["kind"])
-		n.position = Vector3(c["x"], h(c["x"], c["z"]) - 0.5, c["z"])
-		root.add_child(n)
-		var flag := Models.banner(Defs.BOLOGNA, 5.0, Vector2(1.6, 1.9))
-		flag.position = n.position + Vector3(0, 13.5, 0)
+		var x: float = c["x"]
+		var z: float = c["z"]
+		var y := h(x, z)
+		var mi := MeshInstance3D.new()
+		mi.name = "Castle"
+		var top := 20.0
+		if world.inside(Vector2(x, z), -2.0):
+			# In the field: the rocca on its obstacle, its foot at the lowest corner.
+			var lo := minf(minf(h(x - 2.6, z - 2.6), h(x + 2.6, z + 2.6)), minf(h(x + 2.6, z - 2.6), h(x - 2.6, z + 2.6)))
+			mi.mesh = Forts.rocca()
+			mi.position = Vector3(x, lo - 0.2, z)
+			top = lo + 18.4
+		else:
+			var gr := func(px: float, pz: float) -> float: return h(x + px, z + pz) - y
+			mi.mesh = Forts.castello(13.0, gr, c["kind"] == "abbey")
+			mi.position = Vector3(x, y, z)
+			top = y + 15.5
+		mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON if detail > 0 else GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		root.add_child(mi)
 		if c["kind"] != "abbey":
+			var flag := Models.banner(Defs.BOLOGNA, 4.0, Vector2(1.5, 1.8))
+			flag.position = Vector3(x, top, z + (0.3 if world.inside(Vector2(x, z), -2.0) else 0.0))
 			root.add_child(flag)
 	for t in world.data.get("towers", []):
 		var hgt := 46.0 if float(t["h"]) > 60 else 24.0
-		var tw := Models.tower(4.0 if hgt > 30 else 3.6, hgt, Models.BRICK, true)
+		var tw := MeshInstance3D.new()
+		tw.name = "Tower"
+		tw.mesh = Forts.city_tower(4.0 if hgt > 30 else 3.6, hgt)
 		tw.position = Vector3(t["x"], h(t["x"], t["z"]) - 0.5, t["z"])
 		if hgt < 30:
 			tw.rotation = Vector3(0.0, 0.0, deg_to_rad(4.0))
@@ -451,37 +567,77 @@ func _walls() -> void:
 	var wl: Dictionary = world.data.get("walls", {})
 	if wl.is_empty():
 		return
-	# 1325: the third circle was a palisade and ditch (brick walls begun in 1327); the gates
-	# are drawn as brick towers.
+	# 1325: the third circle was a palisade and ditch (brick walls begun in 1327): sharpened
+	# stakes, two rails on the city side, wooden watch-towers beyond the field; the gates drawn as
+	# brick gate-towers.
 	var segs := world.segs
 	var xfs := []
 	var cols := []
+	var k := Arch.Kit.new()
 	for i in range(0, segs.size(), 5):
 		var a := Vector2(segs[i], segs[i + 1])
 		var b := Vector2(segs[i + 2], segs[i + 3])
 		var n := int(a.distance_to(b) / 0.42)
-		for k in n + 1:
-			var p := a.lerp(b, float(k) / maxi(1, n))
-			var tall := 3.2 + _hash(k, i) * 0.8
-			xfs.append(Transform3D(Basis().scaled(Vector3(0.36, tall, 0.36)), Vector3(p.x, h(p.x, p.y) + tall * 0.5 - 0.3, p.y)))
-			cols.append(Models.WOOD.lightened(_hash(i, k) * 0.2))
-	var cm := CylinderMesh.new()
-	cm.top_radius = 0.35
-	cm.bottom_radius = 0.5
-	cm.height = 1.0
-	cm.radial_segments = 5
-	cm.rings = 1
-	var mmi := Models.multimesh(cm, xfs, cols)
-	mmi.material_override = Models.vmat(1.0)
+		var dir := (b - a).normalized()
+		var inward := Vector2(-dir.y, dir.x)
+		if inward.x < 0.0:
+			inward = -inward
+		for kk in n + 1:
+			var p := a.lerp(b, float(kk) / maxi(1, n))
+			var tall := 3.4 + _hash(kk, i) * 0.9
+			var lean := Basis(Vector3(dir.x, 0, dir.y), (_hash(i, kk * 3) - 0.5) * 0.08)
+			xfs.append(Transform3D(lean * Basis(Vector3.UP, _hash(kk, i + 7) * TAU) * Basis.from_scale(Vector3(0.38, tall, 0.38)), Vector3(p.x, h(p.x, p.y) - 0.4, p.y)))
+			cols.append(Color(1, 1, 1).darkened(_hash(i, kk) * 0.25))
+		# The rails, a metre in from the stakes, in lengths of four metres.
+		var L := a.distance_to(b)
+		var m := int(ceil(L / 4.0))
+		for j in m:
+			var p0 := a.lerp(b, float(j) / m) + inward * 0.3
+			var p1 := a.lerp(b, float(j + 1) / m) + inward * 0.3
+			var mid := (p0 + p1) * 0.5
+			for ry: float in [1.1, 2.6]:
+				var y0 := h(p0.x, p0.y) + ry
+				var y1 := h(p1.x, p1.y) + ry
+				var xf := Transform3D(Basis(Vector3.UP, -dir.angle()) * Basis(Vector3.BACK, atan2(y1 - y0, p0.distance_to(p1))), Vector3(mid.x, (y0 + y1) * 0.5, mid.y))
+				k.box("wood", xf, Vector3(p0.distance_to(p1) + 0.1, 0.16, 0.12), Color(0.85, 0.8, 0.75), 63, Arch.DARK_WOOD)
+	var mmi := Models.multimesh(Forts.stake(), xfs, cols)
 	mmi.name = "Palisade"
 	root.add_child(mmi)
+	var rails := MeshInstance3D.new()
+	rails.name = "Palisade"
+	rails.mesh = k.commit()
+	root.add_child(rails)
+	# Watch-towers along the line, beyond the field.
+	var line: Array = wl.get("line", [])
+	var bt := Forts.bertesca()
+	for j in line.size() - 1:
+		var a := Vector2(line[j][0], line[j][1])
+		var b := Vector2(line[j + 1][0], line[j + 1][1])
+		var L := a.distance_to(b)
+		var t := 10.0
+		while t < L - 10.0:
+			var p := a.lerp(b, t / L) + Vector2(2.6, 0)
+			if not world.inside(p, -3.0):
+				var tw := MeshInstance3D.new()
+				tw.mesh = bt
+				tw.position = Vector3(p.x, h(p.x, p.y) - 0.3, p.y)
+				tw.rotation.y = -(b - a).angle()
+				root.add_child(tw)
+			t += 24.0
 	var gap: float = float(wl.get("gap", 3.2))
 	for g in wl.get("gates", []):
-		var gn := Models.gate(gap, 10.0 if g["name"] == "Porta San Felice" else 8.0)
-		gn.position = Vector3(g["x"], h(g["x"], g["z"]) - 0.4, g["z"])
+		var main: bool = g["name"] == "Porta San Felice"
+		var hg := 10.0 if main else 8.0
+		var gn := MeshInstance3D.new()
+		gn.name = "Gate"
+		gn.mesh = Forts.gate(gap, hg, main)
+		var gx: float = g["x"]
+		var gz: float = g["z"]
+		var lo := minf(h(gx, gz - gap - 3.2), h(gx, gz + gap + 3.2))
+		gn.position = Vector3(gx, lo - 0.2, gz)
 		root.add_child(gn)
 		var flag := Models.banner(Defs.BOLOGNA, 4.0, Vector2(1.4, 1.7))
-		flag.position = gn.position + Vector3(0, 10.0, gap + 1.6)
+		flag.position = Vector3(gx, lo + hg + (4.0 if main else 1.2), gz + (0.0 if main else gap + 1.6))
 		root.add_child(flag)
 
 
@@ -539,7 +695,8 @@ func _camps() -> void:
 	for key in ["pozzo_campo", "pozzo_bologna", "pozzo_san_felice"]:
 		if world.points.has(key):
 			var wp: Vector2 = world.points[key]
-			var wn := Models.well()
+			var wn := MeshInstance3D.new()
+			wn.mesh = Forts.well()
 			wn.position = Vector3(wp.x, h(wp.x, wp.y) - 0.15, wp.y)
 			wn.name = "Well_" + key
 			wn.rotation.y = 0.4

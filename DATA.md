@@ -59,3 +59,15 @@ python3 tools/build_maps.py --preview  # also build/preview-*.png (needs Pillow)
 ```
 
 The builder is deterministic (seeded); re-running it on the same downloads gives the same files.
+
+## Not data, but recorded here too: the buildings' assets
+
+The buildings (src/game/arch.gd, forts.gd) use six textures and six small models from Quaternius's
+*Medieval Village MegaKit* (Standard, the free version), **CC0 1.0 Universal** per the pack's
+`License_Standard.txt` (copied to `assets/village/License.txt`): plaster, red brick, uneven
+(field) stone, round tiles (with the moss painted out), the rock trim and the wood trim, shrunk to
+512 px; an arched door, closed and open shutters, a chimney, a wooden fence and a cart, their glTF
+stripped of texture references. `tools/village.sh` copies them from the unpacked pack; nothing else
+of it is in the repository. The houses are placed where the map's houses are (OpenStreetMap
+villages, above), on their footprints.
+

@@ -83,22 +83,22 @@ che tolsero ai Petroni i Gemignani.[/i] (canto I, 1)
 const CREDITS_IT := """[font_size=24]Zappolino 1325[/font_size]
 Un gioco di Marco Montanari. Codice: GPL-3.0-or-later. Motore: Godot 4.4 (MIT).
 
-[b]Modelli[/b] (CC0): Kenney (Mini Characters, Prototype Kit, Nature Kit), www.kenney.nl. Pozzo, secchia, pavesi, gonfaloni, armi, case e torri fatti nel codice.
+[b]Modelli[/b] (CC0): Kenney (Prototype Kit, Nature Kit), www.kenney.nl; Quaternius, Medieval Village MegaKit (texture e piccoli modelli degli edifici), quaternius.com. Combattenti, secchia, pavesi, gonfaloni, armi e forme degli edifici fatti nel codice.
 [b]Caratteri[/b] (SIL OFL 1.1): IM Fell English di Igino Marini; Alegreya di Huerta Tipográfica.
 [b]Suoni e musica[/b]: originali, sintetizzati da tools/make_sounds.py.
 [b]Mappe[/b]: © OpenStreetMap contributors (ODbL 1.0); rilievo Copernicus DEM GLO-30 © DLR e.V. 2010-2014 e © Airbus Defence and Space GmbH 2014-2018, fornito nell'ambito di COPERNICUS dall'Unione Europea e dall'ESA.
-[b]Testo[/b]: A. Tassoni, La secchia rapita (1622–1630), pubblico dominio, da Wikisource.
+[b]Testo[/b]: A. Tassoni, La secchia rapita (1622–1630), pubblico dominio, da Wikisource. Il riferimento storico cita le sue fonti (docs/REFERENCE.md).
 [b]Partite online[/b]: il server realtime di Lilienstern.
 """
 
 const CREDITS_EN := """[font_size=24]Zappolino 1325[/font_size]
 A game by Marco Montanari. Code: GPL-3.0-or-later. Engine: Godot 4.4 (MIT).
 
-[b]Models[/b] (CC0): Kenney (Mini Characters, Prototype Kit, Nature Kit), www.kenney.nl. The well, the bucket, pavises, banners, weapons, houses and towers are made in code.
+[b]Models[/b] (CC0): Kenney (Prototype Kit, Nature Kit), www.kenney.nl; Quaternius, Medieval Village MegaKit (the buildings' textures and small models), quaternius.com. The fighters, the bucket, pavises, banners, weapons and the buildings' shapes are made in code.
 [b]Fonts[/b] (SIL OFL 1.1): IM Fell English by Igino Marini; Alegreya by Huerta Tipográfica.
 [b]Sounds and music[/b]: original, synthesised by tools/make_sounds.py.
 [b]Maps[/b]: © OpenStreetMap contributors (ODbL 1.0); relief Copernicus DEM GLO-30 © DLR e.V. 2010-2014 and © Airbus Defence and Space GmbH 2014-2018, provided under COPERNICUS by the European Union and ESA.
-[b]Text[/b]: A. Tassoni, La secchia rapita (1622–1630), public domain, from Wikisource.
+[b]Text[/b]: A. Tassoni, La secchia rapita (1622–1630), public domain, from Wikisource. The historical note cites its sources (docs/REFERENCE.md).
 [b]Online matches[/b]: Lilienstern's realtime server.
 """
 

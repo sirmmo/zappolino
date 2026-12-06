@@ -1,18 +1,13 @@
 class_name Models
-## Meshes and materials made in code: the arms of the two communes, the well and its bucket,
-## the pavises, the banners, the weapons, the houses and towers in Emilian brick, the palisade.
-## Everything low-poly and flat-shaded, to sit with the Kenney models (CC0).
+## Meshes and materials made in code: the arms of the two communes, the bucket, the pavises, the
+## banners, the weapons. Low-poly and flat-shaded, to sit with the Kenney models (CC0). The
+## buildings and the wells are src/game/arch.gd's and forts.gd's.
 
 const BRICK := Color(0.60, 0.33, 0.25)
-const BRICK_DARK := Color(0.46, 0.25, 0.19)
-const PLASTER := Color(0.80, 0.71, 0.58)
-const ROOF := Color(0.62, 0.31, 0.21)
 const WOOD := Color(0.45, 0.30, 0.17)
 const WOOD_LIGHT := Color(0.66, 0.50, 0.32)
 const FIR := Color(0.74, 0.58, 0.38)
 const IRON := Color(0.22, 0.22, 0.24)
-const STONE := Color(0.62, 0.60, 0.55)
-const ROPE := Color(0.66, 0.56, 0.38)
 const WATER := Color(0.22, 0.36, 0.42)
 
 static var _mats := {}
@@ -181,30 +176,6 @@ static func bucket(scale: float = 1.0) -> Node3D:
 	return bake(n)
 
 
-## The well: a brick curb, two posts, a beam with its rope, a little tiled roof.
-static func well() -> Node3D:
-	var n := Node3D.new()
-	n.name = "Well"
-	n.add_child(cyl(1.05, 1.15, 0.9, BRICK, Vector3(0, 0.45, 0), 12))
-	n.add_child(cyl(1.12, 1.12, 0.12, STONE, Vector3(0, 0.96, 0), 12))
-	var inner := cyl(0.8, 0.8, 0.05, Color(0.05, 0.07, 0.08), Vector3(0, 1.0, 0), 12)
-	n.add_child(inner)
-	for s in [-1, 1]:
-		n.add_child(box(Vector3(0.16, 2.2, 0.16), WOOD, Vector3(s * 0.95, 1.1, 0)))
-	n.add_child(box(Vector3(2.2, 0.14, 0.14), WOOD, Vector3(0, 2.15, 0)))
-	var roof := MeshInstance3D.new()
-	var pm := PrismMesh.new()
-	pm.size = Vector3(2.6, 0.6, 1.3)
-	roof.mesh = pm
-	roof.material_override = mat(ROOF)
-	roof.position = Vector3(0, 2.55, 0)
-	n.add_child(roof)
-	var rope := cyl(0.02, 0.02, 1.0, ROPE, Vector3(0, 1.62, 0), 4)
-	rope.name = "Rope"
-	n.add_child(rope)
-	return bake(n)
-
-
 # ---------------------------------------------------------------------------------------------
 # Arms and armour
 
@@ -320,81 +291,6 @@ static func surcoat(team: int) -> MeshInstance3D:
 	mi.mesh = bm
 	mi.material_override = arms_mat(team)
 	return mi
-
-
-# ---------------------------------------------------------------------------------------------
-# Buildings
-
-## A brick house with a tiled roof (one or more storeys), its footprint hw x hd (half sizes).
-static func house(hw: float, hd: float, storeys: int, rng: RandomNumberGenerator) -> Node3D:
-	var n := Node3D.new()
-	var hgt := 2.6 * storeys
-	var wall: Color = BRICK if rng.randf() < 0.6 else PLASTER
-	wall = wall.darkened(rng.randf() * 0.12)
-	n.add_child(box(Vector3(hw * 2, hgt, hd * 2), wall, Vector3(0, hgt * 0.5 - 0.3, 0)))
-	var roof := MeshInstance3D.new()
-	var pm := PrismMesh.new()
-	pm.size = Vector3(hw * 2 + 0.4, 1.3, hd * 2 + 0.4)
-	roof.mesh = pm
-	roof.material_override = mat(ROOF.darkened(rng.randf() * 0.15))
-	roof.position = Vector3(0, hgt + 0.35, 0)
-	n.add_child(roof)
-	n.add_child(box(Vector3(0.7, 1.3, 0.05), WOOD, Vector3(0, 0.35, hd + 0.01)))
-	return n
-
-
-## A square tower in brick with a crenellated top (castles, city towers, gates).
-static func tower(w: float, hgt: float, c: Color = BRICK, merlons: bool = true) -> Node3D:
-	var n := Node3D.new()
-	n.add_child(box(Vector3(w, hgt, w), c, Vector3(0, hgt * 0.5, 0)))
-	n.add_child(box(Vector3(w + 0.3, 0.3, w + 0.3), c.darkened(0.15), Vector3(0, hgt, 0)))
-	if merlons:
-		var k := int(w / 0.7)
-		for i in k:
-			var t := -w * 0.5 + (i + 0.5) * w / k
-			for s in [-1, 1]:
-				n.add_child(box(Vector3(0.35, 0.5, 0.35), c, Vector3(t, hgt + 0.4, s * w * 0.5)))
-				n.add_child(box(Vector3(0.35, 0.5, 0.35), c, Vector3(s * w * 0.5, hgt + 0.4, t)))
-	for y in range(2, int(hgt) - 1, 4):
-		n.add_child(box(Vector3(0.3, 0.6, 0.05), Color(0.1, 0.08, 0.06), Vector3(0, y, w * 0.5 + 0.01)))
-	return bake(n)
-
-
-## A gate: two towers and an arch with a wooden door ajar.
-static func gate(gap: float, hgt: float = 9.0) -> Node3D:
-	var n := Node3D.new()
-	for s in [-1, 1]:
-		var t := tower(3.6, hgt)
-		t.position = Vector3(0, 0, s * (gap + 1.6))
-		n.add_child(t)
-	n.add_child(box(Vector3(3.2, 3.0, gap * 2 + 0.2), BRICK, Vector3(0, hgt - 1.5, 0)))
-	n.add_child(box(Vector3(0.2, 3.6, gap * 0.9), WOOD, Vector3(1.2, 1.8, gap * 0.55), Vector3(0, 0.9, 0)))
-	return bake(n)
-
-
-## A castle keep on a hill: a tower and a ring of low walls (Zappolino, Oliveto, Monteveglio).
-static func castle(kind: String) -> Node3D:
-	var n := Node3D.new()
-	var keep := tower(5.0 if kind != "abbey" else 4.0, 13.0 if kind != "abbey" else 16.0, BRICK if kind != "abbey" else STONE)
-	n.add_child(keep)
-	if kind == "abbey":
-		var church := box(Vector3(10, 6, 5), STONE, Vector3(7, 3, 0))
-		n.add_child(church)
-		var roof := MeshInstance3D.new()
-		var pm := PrismMesh.new()
-		pm.size = Vector3(10.4, 2.2, 5.6)
-		roof.mesh = pm
-		roof.material_override = mat(ROOF)
-		roof.position = Vector3(7, 7.1, 0)
-		n.add_child(roof)
-	var r := 10.0
-	for k in 10:
-		if k == 3:
-			continue
-		var a := k * TAU / 10.0
-		var w := box(Vector3(6.3, 3.2, 0.9), BRICK_DARK, Vector3(cos(a) * r, 1.4, sin(a) * r), Vector3(0, -a + PI * 0.5, 0))
-		n.add_child(w)
-	return bake(n)
 
 
 # ---------------------------------------------------------------------------------------------
